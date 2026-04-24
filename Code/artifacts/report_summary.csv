@@ -1,0 +1,4 @@
+Section,Observation
+Data,"Loaded 22,955 records with 22 columns after cleaning."
+Target,"Target classes: {'Bot': 11436, 'Human': 11519}"
+Model,Logistic regression achieved test F1-score 0.6438 and ROC-AUC 0.6985.
