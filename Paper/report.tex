@@ -1,0 +1,128 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black,
+    citecolor=black,
+    pdftitle={Detecting Social Bots Using Machine Learning},
+    pdfauthor={Student Name}
+}
+
+\setstretch{1.0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.75em}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+
+\newcommand{\placeholder}[1]{\textit{[#1]}}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\LARGE Detecting Social Bots: Using Machine Learning to Classify Human vs Bot Accounts on X (Twitter)\par}
+    \vspace{1.5cm}
+    {\large BISM3206 Assignment\par}
+    \vspace{0.75cm}
+    {\large 2026 S1\par}
+    \vfill
+    {\large Student Name: Haoyun Jiang\par}
+    \vspace{0.2cm}
+    {\large Student ID: 49109706\par}
+    \vspace{0.2cm}
+    {\large Word Count: \placeholder{Insert final word count}\par}
+    \vspace*{1.5cm}
+\end{titlepage}
+
+\section{Introduction}
+Social media platforms such as X, formerly Twitter, are used by both individuals and automated accounts. While human users contribute organic conversations, bot accounts can amplify messages, distort engagement signals, and spread misinformation at scale. Detecting bot activity is therefore important for platform governance, research integrity, and reliable analytics.
+
+This report develops a binary classification model to predict whether a user account is controlled by a Human or a Bot. The provided training data contains 22,955 rows and combines free-text information with structured behavioural and metadata features. The central modelling challenge is that tweet text is unstructured, while the remaining variables are mostly categorical or numeric. To address this, the analysis converts text into a structured representation and combines it with the tabular variables in a supervised learning pipeline.
+
+The aim of the project is not only to obtain a strong predictive model, but also to identify which signals are most useful for distinguishing human from automated activity. In practice, this means comparing account history, engagement patterns, tweet metadata, and language-based features within a unified classification framework.
+
+\section{Data Exploration}
+The target variable, \textit{User\_Label}, has two classes: Human and Bot. Before modelling, the data should be checked for missing values, duplicate rows, and unusual category levels. In addition, the balance between the two classes should be examined because class imbalance can influence model choice and evaluation metrics.
+
+The dataset contains three broad feature groups. First, \textit{Tweet\_Text} captures the content of the tweet and is the only free-text field. Second, several categorical variables describe tweet metadata, including \textit{Tweet\_Type}, \textit{Tweet\_Attachments}, \textit{Tweet\_Possibly\_Sensitive}, \textit{Tweet\_Reply\_Settings}, \textit{Tweet\_Source}, and \textit{Tweet\_Has\_Geo\_Info}. Third, the remaining variables are numerical or aggregate behavioural indicators, such as \textit{Retweet\_Count}, \textit{Like\_Count}, \textit{Previous\_Tweet\_Count}, \textit{Hours\_Since\_First\_Tweet}, \textit{Average\_Retweet\_Count}, \textit{Average\_Quote\_Count}, and \textit{Average\_Like\_Count}.
+
+Exploratory analysis should focus on whether bots and humans differ in posting volume, engagement, and platform usage. For example, automated accounts may show more repetitive source patterns, more concentrated tweet styles, or different engagement distributions compared with human accounts. Text inspection is also useful because bots may produce shorter, templated, promotional, or highly repetitive messages.
+
+The analysis in the notebook should include a small number of clear visuals that support these observations. Suitable figures include the class distribution, the distribution of a key numeric feature by label, and a comparison of the most common tweet sources or tweet types by class. If needed, a word cloud or top-token frequency plot can be used to summarise text patterns, although the report should remain concise and visual clutter should be avoided.
+
+\begin{table}[H]
+    \centering
+    \caption{Summary of feature groups used in the model}
+    \begin{tabular}{p{4cm}p{10cm}}
+        \toprule
+        Feature group & Examples \\
+        \midrule
+        Text feature & Tweet\_Text \\
+        Categorical metadata & Tweet\_Type, Tweet\_Attachments, Tweet\_Possibly\_Sensitive, Tweet\_Reply\_Settings, Tweet\_Source, Tweet\_Has\_Geo\_Info \\
+        Numerical behaviour & Retweet\_Count, Like\_Count, Previous\_Tweet\_Count, Hours\_Since\_First\_Tweet, Average\_Retweet\_Count, Average\_Quote\_Count, Average\_Like\_Count \\
+        Historical profile features & Most\_Common\_Previous\_Type, Most\_Common\_Previous\_Attachments, Most\_Common\_Previous\_Reply\_Settings, Most\_Common\_Previous\_Source \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Model Building}
+The modelling pipeline should begin with preprocessing. The text field is converted into numerical features using TF-IDF vectorisation. This approach preserves the relative importance of terms while producing a sparse matrix suitable for classification. The categorical variables are one-hot encoded, and the numerical variables are standardised where appropriate. These transformed feature blocks can then be combined into a single modelling matrix.
+
+Several baseline and candidate models are appropriate for this task. A logistic regression model provides a strong and interpretable benchmark for sparse high-dimensional data. Tree-based models such as random forest or gradient boosting can capture non-linear relationships among behavioural features, although they may be less effective on very high-dimensional TF-IDF inputs unless feature reduction is applied. A practical approach is to compare a simple baseline with one or two more expressive models and select the best model using cross-validation.
+
+Because the target is binary classification, model selection should prioritise metrics that reflect both discrimination and class balance. Accuracy is useful as a general summary, but it can be misleading if the classes are imbalanced. F1-score, precision, recall, and ROC-AUC are more informative. In particular, recall for the Bot class is important when the goal is to minimise missed automated accounts, while precision matters when false alarms must be limited.
+
+The final model should be chosen based on validation performance rather than training fit. If the notebook compares multiple models, the selected model can be justified by its cross-validated F1-score or ROC-AUC together with its interpretability and computational cost. Hyperparameter tuning can be performed with grid search or a small manual search to keep the workflow transparent and reproducible.
+
+\section{Model Evaluation}
+The evaluation stage should report the confusion matrix and the main classification metrics on a hold-out test set or cross-validation folds. A confusion matrix is especially helpful because it shows whether errors are concentrated in false negatives or false positives. If the Bot class is harder to detect, the confusion matrix will reveal that pattern immediately.
+
+The report should present one compact table of final metrics. The table below can be filled with the values produced in the notebook after the model is trained and evaluated. If cross-validation was used, report the mean and standard deviation for each metric. If a single hold-out split was used, report the test-set values only.
+
+\begin{table}[H]
+    \centering
+    \caption{Final model performance}
+    \begin{tabular}{lcccc}
+        \toprule
+        Model & Accuracy & Precision & Recall & F1-score \\
+        \midrule
+        \placeholder{Selected model} & \placeholder{0.00} & \placeholder{0.00} & \placeholder{0.00} & \placeholder{0.00} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+If ROC-AUC is available, it should be mentioned in the text as an additional summary of ranking quality. Where the notebook includes feature importance or coefficient analysis, these results should be interpreted cautiously and linked back to the original problem. For example, a strong positive coefficient for a posting-history feature may suggest that bots and humans differ in activity cadence, while a strong text feature may indicate that language patterns themselves are informative.
+
+The evaluation should end with a brief error analysis. This can include a discussion of likely misclassified cases, such as human accounts with automated posting behaviour or bots that imitate normal conversational language. Such examples are useful because they show the limits of the model and motivate future improvements.
+
+\section{Findings \& Conclusion}
+The classification task demonstrates that bot detection can be approached effectively as a supervised learning problem using both language and structured account features. The most important modelling insight is that tweet text alone is not sufficient; the historical and behavioural variables provide additional context that improves discrimination between humans and bots.
+
+Overall, the best performing model should be reported as the one that balances predictive performance, interpretability, and reproducibility. If the notebook results show that a linear model performs competitively, that outcome is valuable because it supports a simpler and more transparent solution. If a tree-based or boosted model performs better, that result suggests that non-linear interactions among account-level variables carry additional signal.
+
+In conclusion, the final model should be presented as a practical classifier for detecting automated activity on X. The report should emphasise the features that contributed most strongly to prediction, the validation metric used to justify the chosen model, and the main limitations of the analysis. A concise closing statement can note that social bot detection remains a dynamic problem because bot behaviour evolves over time, so future work could explore richer text embeddings, calibration analysis, or alternative ensemble methods.
+
+\section*{Suggested Figures to Insert from the Notebook}
+\begin{enumerate}[leftmargin=*]
+    \item Class distribution of \textit{User\_Label}.
+    \item Comparison of a key numeric variable by class, such as \textit{Like\_Count} or \textit{Hours\_Since\_First\_Tweet}.
+    \item Distribution of tweet sources or tweet types by label.
+    \item Confusion matrix for the selected model.
+\end{enumerate}
+
+\section*{Suggested Next Step}
+Replace the placeholder values in this file with the actual outputs from the notebook, then compile it to PDF using your preferred LaTeX editor or \texttt{latexmk}.
+
+\end{document}

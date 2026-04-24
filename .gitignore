@@ -20,3 +20,12 @@ rad.json
 *.flf
 #Test results file
 TestResults.xml
+
+(DRAFT) BISM3206 Description.txt
+
+Paper/report.aux
+Paper/report.fdb_latexmk
+Paper/report.fls
+Paper/report.log
+Paper/report.out
+Paper/report.synctex.gz
