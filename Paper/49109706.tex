@@ -43,14 +43,14 @@
     \vspace{0.2cm}
     {\large Student ID: 49109706\par}
     \vspace{0.2cm}
-    {\large Word Count: 1,145\par}
+    {\large Word Count: 1,415\par}
     \vspace*{1.5cm}
 \end{titlepage}
 
 \section{Introduction}
-Social media platforms such as X, formerly Twitter, are used by both individuals and automated accounts. While human users contribute organic conversations, bot accounts can amplify messages, distort engagement signals, and spread misinformation at scale. Detecting bot activity is therefore important for platform governance, research integrity, and reliable analytics.
+Social media platforms such as X, formerly Twitter, are used by both individuals and automated accounts. While human users contribute organic conversations, bot accounts can amplify messages, distort engagement signals, and spread misinformation at scale. Detecting bot activity is therefore important for platform governance, research integrity, and reliable analytics \cite{cresci2017}.
 
-This report develops a binary classification model to predict whether a user account is controlled by a Human or a Bot. The provided training data contains 22,955 rows and combines free-text information with structured behavioural and metadata features. The central modelling challenge is that tweet text is unstructured, while the remaining variables are mostly categorical or numeric. To address this, the analysis converts text into a structured representation and combines it with the tabular variables in a supervised learning pipeline.
+This report develops a binary classification model to predict whether a user account is controlled by a Human or a Bot. The provided training data contains 22,955 rows and combines free-text information with structured behavioural and metadata features. The central modelling challenge is that tweet text is unstructured, while the remaining variables are mostly categorical or numeric. To address this, the analysis converts text into a structured representation and combines it with the tabular variables in a supervised learning pipeline using established machine learning practices \cite{manning2008,bishop2006,scikit-learn}.
 
 The aim of the project is not only to obtain a strong predictive model, but also to identify which signals are most useful for distinguishing human from automated activity. In practice, this means comparing account history, engagement patterns, tweet metadata, and language-based features within a unified classification framework.
 
@@ -99,17 +99,19 @@ Figure \ref{fig:target_missing} presents the balanced target distribution and th
 \end{figure}
 
 \section{Model Building}
-The modelling pipeline used a unified feature architecture. The text field (\textit{Tweet\_Text}) was transformed using TF-IDF vectorisation with unigrams and bigrams, English stop-word removal, \textit{min\_df}=2, and \textit{max\_features}=6000. Categorical variables were encoded using one-hot encoding with unknown-category tolerance. Numerical variables were imputed with medians and scaled using a standardisation step suitable for sparse output.
+The modelling pipeline used a unified feature architecture. The text field (\textit{Tweet\_Text}) was transformed using TF-IDF vectorisation with unigrams and bigrams, English stop-word removal, \textit{min\_df}=2, and \textit{max\_features}=6000 \cite{manning2008}. Categorical variables were encoded using one-hot encoding with unknown-category tolerance. Numerical variables were imputed with medians and scaled using a standardisation step suitable for sparse output.
 
 To improve model quality, additional engineered features were created from both text behaviour and account behaviour. These included tweet-level structural signals (character length, word count, URL count, hashtag count, mention count, exclamation count, question count, uppercase ratio, and unique-word ratio) and behavioural signals (total engagement, historical engagement, engagement gaps relative to historical averages, and tweet activity rate over account age). This expanded the modelling table from 19 original columns to 34 columns.
 
 To maintain scientific validity, all preprocessing steps were embedded inside scikit-learn pipelines and fitted only on training data within each fold and split. This design reduces data leakage risk because the hold-out test data is not used to learn imputers, encoders, scalers, or text vocabulary. The train-test split was stratified to preserve the Human/Bot proportion across datasets.
 
-Three models were compared using 3-fold stratified cross-validation: a baseline Logistic Regression pipeline, an enhanced Logistic Regression pipeline with additional engineered features, and a Linear SVM benchmark. Logistic Regression was chosen as the primary benchmark because it is robust for sparse text representations and provides direct coefficient interpretation. Hyperparameter tuning was conducted for the enhanced Logistic Regression model using grid search on parameter \textit{C} with values \{0.25, 0.5, 1.0, 2.0, 3.0\}, and \textit{C}=0.25 produced the best cross-validated F1-score.
+Three models were compared using 3-fold stratified cross-validation: a baseline Logistic Regression pipeline, an enhanced Logistic Regression pipeline with additional engineered features, and a Linear SVM benchmark \cite{cortes1995,scikit-learn}. Logistic Regression was chosen as the primary benchmark because it is robust for sparse text representations and provides direct coefficient interpretation. Hyperparameter tuning was conducted for the enhanced Logistic Regression model using grid search on parameter \textit{C} with values \{0.25, 0.5, 1.0, 2.0, 3.0\}, and \textit{C}=0.25 produced the best cross-validated F1-score.
 
 Model selection prioritised F1-score while also reporting accuracy, precision, recall, and ROC-AUC. This is appropriate for bot detection because both false positives (misclassifying humans as bots) and false negatives (missing actual bots) are operationally costly. Given the near-balanced class distribution, a random baseline is approximately 0.50 accuracy; therefore, model performance should be interpreted relative to this baseline rather than in isolation.
 
 Cross-validation results confirmed that the enhanced Logistic Regression model outperformed both the baseline Logistic Regression and Linear SVM in this setting. The baseline Logistic Regression achieved mean Accuracy 0.6296, Precision 0.6254, Recall 0.6401, F1-score 0.6326, and ROC-AUC 0.6854. The enhanced Logistic Regression achieved mean Accuracy 0.6343, Precision 0.6319, Recall 0.6370, F1-score 0.6344, and ROC-AUC 0.6904. Linear SVM achieved mean Accuracy 0.6011, Precision 0.5992, Recall 0.6021, F1-score 0.6006, and ROC-AUC 0.6412. The engineered-feature pipeline produced a measurable uplift over the baseline model (CV F1: +0.0018) and was therefore selected for final testing.
+
+From a strict model governance perspective, this choice also reflects a trade-off decision: the enhanced Logistic Regression model offers better discrimination than both alternatives while preserving transparency through interpretable coefficients. This interpretability supports managerial review, model-risk communication, and policy justification, which are more difficult to achieve with less transparent approaches in operational moderation settings.
 
 \section{Model Evaluation}
 The final model was evaluated on a hold-out test set. Performance was stable relative to cross-validation and showed balanced discrimination across classes. The test metrics were Accuracy 0.6504, Precision 0.6464, Recall 0.6585, F1-score 0.6524, and ROC-AUC 0.7087. These values indicate moderate but meaningful predictive ability for this behavioural-text classification task and represent an improvement over the pre-enhancement baseline.
@@ -151,8 +153,30 @@ This study demonstrates that social bot detection on X can be implemented effect
 
 The tuned enhanced Logistic Regression model delivered the strongest balance of performance, interpretability, and reproducibility among tested candidates. Its test-set F1-score of 0.6524 and ROC-AUC of 0.7087 indicate that the approach is useful for practical first-pass screening, although not sufficient for fully automated moderation decisions without secondary review. Relative to the earlier baseline pipeline, the optimised model improved both discrimination and class-level balance.
 
-Two limitations remain important. First, missingness is very high for selected fields (for example, \textit{Average\_Quote\_Count}), which constrains those features' reliability. Second, behavioural adaptation by bots means feature drift is likely over time. Future work should evaluate temporal validation, richer contextual language embeddings, and ensemble approaches that combine linear text models with non-linear interaction learners.
+For business application, a staged deployment strategy is recommended. In a first stage, accounts with high bot probability can be prioritised for analyst review rather than automatically sanctioned. In a second stage, decision thresholds can be tuned by policy objective (for example, reducing false positives in customer-service contexts versus increasing bot recall in misinformation monitoring). This aligns technical performance with practical risk appetite and governance requirements.
+
+Two limitations remain important. First, missingness is very high for selected fields (for example, \textit{Average\_Quote\_Count}), which constrains those features' reliability. Second, behavioural adaptation by bots means feature drift is likely over time, consistent with prior social bot arms-race findings \cite{cresci2017}. Future work should evaluate temporal validation, richer contextual language embeddings, and ensemble approaches that combine linear text models with non-linear interaction learners.
 
 In conclusion, the final model should be interpreted as a practical and transparent screening classifier for identifying likely automated activity on X. It provides measurable predictive value and clear explanatory signals, while leaving room for further improvement through richer representations, threshold tuning based on operational costs, and ongoing re-training.
+
+\section{References}
+\begin{thebibliography}{99}
+
+\bibitem{scikit-learn}
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., and Duchesnay, E. (2011). Scikit-learn: Machine Learning in Python. \textit{Journal of Machine Learning Research}, 12, 2825--2830.
+
+\bibitem{manning2008}
+Manning, C. D., Raghavan, P., and Sch\"utze, H. (2008). \textit{Introduction to Information Retrieval}. Cambridge University Press.
+
+\bibitem{bishop2006}
+Bishop, C. M. (2006). \textit{Pattern Recognition and Machine Learning}. Springer.
+
+\bibitem{cortes1995}
+Cortes, C., and Vapnik, V. (1995). Support-vector networks. \textit{Machine Learning}, 20(3), 273--297.
+
+\bibitem{cresci2017}
+Cresci, S., Di Pietro, R., Petrocchi, M., Spognardi, A., and Tesconi, M. (2017). The paradigm-shift of social spambots: Evidence, theories, and tools for the arms race. In \textit{Proceedings of the 26th International Conference on World Wide Web Companion} (pp. 963--972).
+
+\end{thebibliography}
 
 \end{document}
