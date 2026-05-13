@@ -18,6 +18,40 @@ This document is my step-by-step script for Week 11 Progress Check 1.
 - Exported tables/text: [Code/report_outputs](Code/report_outputs)
 - Exported datasets: [Code/artifacts](Code/artifacts)
 
+## Progress Check 1 逐题详细回答 Detailed Answers
+
+### 问题 1 / Question 1  
+**Data Exploration & Non-text Data Preparation 是否已达到 Satisfactory 起点？**
+
+**详细回答（中文）**  
+是，已经接近 Satisfactory 要求。我在 `Code/49109706_PC1.ipynb` 中完成了基础数据探索和最小必要清洗：  
+1. 先读取原始 Excel 并检查数据规模、字段和示例记录（确认数据结构完整）。  
+2. 对非文本字段做基础清洗与类型处理（如统一类别值、处理缺失、将可转数值字段转为数值类型）。  
+3. 对目标变量 `User_Label` 做有效值检查，仅保留 `Human/Bot` 二分类范围。  
+4. 用可视化检查分布和异常情况，包括：  
+   - `Code/figures/target_distribution_missing_values.png`（目标分布 + 缺失值诊断）  
+   - `Code/figures/numeric_feature_boxplots.png`（数值特征分布/离群情况）  
+   - `Code/figures/numeric_feature_mean_comparison.png`（类别均值对比）  
+   - `Code/figures/categorical_features_by_class.png`（类别字段按标签分布）  
+
+**Detailed answer (English)**  
+Yes. The notebook already demonstrates basic exploration and minimal non-text cleaning expected for a Satisfactory-level Progress Check 1 start: data loading/profiling, essential type and value cleanup, target-label validation (`Human/Bot`), and exploratory plots for missingness, numeric behavior, and class-wise categorical patterns.
+
+### 问题 2 / Question 2  
+**Text Preparation 是否已应用 essential functions 且使用得当？**
+
+**详细回答（中文）**  
+是，文本预处理已完成核心必需步骤，并且方式合理：  
+1. 对 `Tweet_Text` 执行标准清洗（小写化、去 URL、去 `@mention`、去噪声符号）。  
+2. 保留可用于后续特征工程的干净文本列，确保文本进入“可分词/可向量化”状态。  
+3. 加入文本长度等基础文本统计用于诊断文本质量。  
+4. 用可视化验证文本准备结果，包括：  
+   - `Code/figures/tweet_top_words.png`（高频词检查清洗后词项）  
+   - `Code/figures/tweet_length_by_class.png`（类别间文本长度差异）  
+
+**Detailed answer (English)**  
+Yes. Essential text-preparation functions are already applied appropriately: normalization and denoising of tweet text, preservation of cleaned text for downstream NLP features, and basic diagnostics (top words and length-by-class) to confirm preparation quality.
+
 ## 逐步操作 + 逐步讲解 Step-by-Step Execution + Speaking
 
 ### Step 1: 打开项目并确认范围 Confirm scope
