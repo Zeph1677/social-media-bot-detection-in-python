@@ -1,67 +1,114 @@
-# BISM3206 Check 1 准备说明（我的当前准备）
+# BISM3206 Check 1 Step-by-Step 准备稿（中英结合）
 
-## 我这份文档的目的
-用于我在 Week 11 做 Progress Check 1 时的讲解准备。
+## 文档目的 Purpose
+这份文档用于我在 Week 11 进行 Progress Check 1 的逐步讲解。
+This document is my step-by-step script for Week 11 Progress Check 1.
 
-本次只覆盖：
+范围 Scope:
 - Data Exploration and Non-text Data Preparation
 - Text Preparation
 
-本次不覆盖：
+不包含 Not included:
 - Feature Generation
 - Model Building and Evaluation
 
-## 我的当前材料位置
+## 文件位置 File Map
 - Notebook: [Code/49109706_PC1.ipynb](Code/49109706_PC1.ipynb)
-- 报告（Check 1 版）: [Paper/49109706.tex](Paper/49109706.tex)
-- Check 1 输出目录: [Code/report_outputs](Code/report_outputs)
-- Check 1 数据产物目录: [Code/artifacts](Code/artifacts)
+- Report (Check 1): [Paper/49109706.tex](Paper/49109706.tex)
+- Exported tables/text: [Code/report_outputs](Code/report_outputs)
+- Exported datasets: [Code/artifacts](Code/artifacts)
 
-## Check 1 我需要满足的事项
-- 正确读取原始数据文件，不修改源文件。
-- 完成基础数据画像：shape、列名、标签分布、缺失值。
-- 完成非文本清洗：类型处理、重复值检查、非法标签处理。
-- 完成文本预处理：小写化、URL/mention/noise 清理、生成可建模文本列。
-- 至少展示 2 个图或表，并给出解释。
+## 逐步操作 + 逐步讲解 Step-by-Step Execution + Speaking
 
-## 我已经完成的准备（可直接说）
-- 已固定路径，所有文件都写在 Process check 文件夹内。
-- 已完成字段清理、类型转换、重复值检查、标签规范化（仅 Human/Bot）。
-- 已输出目标分布、缺失值统计及图表。
-- 已完成数值特征与分类特征 EDA 图表。
-- 已完成文本清洗并生成 Clean_Tweet_Text。
-- 已输出文本长度统计与高频词结果。
-- 已生成 Check 1 readiness 汇总结果。
+### Step 1: 打开项目并确认范围 Confirm scope
+我做什么 What I do:
+- 打开 [Code/49109706_PC1.ipynb](Code/49109706_PC1.ipynb)。
+- 明确说明本次是 Check 1 only。
 
-## 我讲解时可展示的关键证据
-- 原始画像: [Code/report_outputs/pc1_raw_profile.csv](Code/report_outputs/pc1_raw_profile.csv)
-- 清洗后标签统计: [Code/report_outputs/pc1_cleaned_target_counts.csv](Code/report_outputs/pc1_cleaned_target_counts.csv)
-- 缺失值总表: [Code/report_outputs/pc1_missing_values_all.csv](Code/report_outputs/pc1_missing_values_all.csv)
-- 数值统计表: [Code/report_outputs/pc1_numeric_summary_by_class.csv](Code/report_outputs/pc1_numeric_summary_by_class.csv)
-- 文本长度统计: [Code/report_outputs/pc1_text_length_stats_by_class.csv](Code/report_outputs/pc1_text_length_stats_by_class.csv)
-- 高频词统计: [Code/report_outputs/pc1_top_words.csv](Code/report_outputs/pc1_top_words.csv)
-- 清洗后数据: [Code/artifacts/pc1_cleaned_dataset.csv](Code/artifacts/pc1_cleaned_dataset.csv)
-- 含文本列数据: [Code/artifacts/pc1_dataset_with_text_features.csv](Code/artifacts/pc1_dataset_with_text_features.csv)
+我怎么说 What I say:
+- 中文: 这次我只展示 Check 1，包括数据探索、非文本清洗和文本预处理。
+- English: Today I only present Check 1, focusing on exploration, non-text cleaning, and text preparation.
 
-## 我的 3-4 分钟讲解稿（第一人称）
+### Step 2: 运行环境与路径单元 Run setup/path cell
+我做什么 What I do:
+- 运行 Notebook 第 2 个代码单元。
+- 检查输出路径是否都在 Process check 文件夹内。
 
-### 开场（20-30秒）
-这是一个 Human vs Bot 的二分类任务，数据共 22,955 条。当前我展示的是 Check 1 准备，只包含数据探索、非文本清洗和文本预处理，不包含建模和评估。
+我怎么说 What I say:
+- 中文: 我在代码里做了路径约束，所有图表、CSV、文本都强制输出到本项目目录。
+- English: I enforced project-root paths so every figure, CSV, and text output stays inside this Process check folder.
 
-### 数据质量与非文本清洗（60-90秒）
-我先从原始 Excel 读取数据，检查数据规模和字段。之后统一列名、完成类型转换、移除异常列，并检查重复值。标签方面我严格保留 Human 和 Bot 两类，确保后续分析的数据基础一致可靠。
+### Step 3: 读取原始数据 Load raw data
+我做什么 What I do:
+- 运行数据加载单元，展示 shape、head、columns。
+- 展示导出文件 [Code/report_outputs/pc1_raw_profile.csv](Code/report_outputs/pc1_raw_profile.csv)。
 
-### 目标分布与缺失值（30-45秒）
-我输出了目标类别分布和缺失值统计。类别分布接近均衡。缺失值上，Average_Quote_Count 和 Tweet_Has_Geo_Info 缺失较高，我在 Check 1 已经完整记录并可视化，为 Check 2 建模时的处理策略做准备。
+我怎么说 What I say:
+- 中文: 我先读取原始 Excel，并保留原始文件不被修改，先做基础画像。
+- English: I first load the original Excel without modifying the source file and build an initial profile.
 
-### 文本预处理（60秒）
-文本部分我实现了清洗函数：小写化、去 URL、去 @提及、去符号噪声、规范空格，得到 Clean_Tweet_Text。然后我补充了 Tweet_Char_Length 和 Tweet_Word_Count 两个文本诊断特征，并输出高频词，验证文本已达到 token-ready 状态。
+### Step 4: 非文本清洗与类型转换 Clean non-text fields
+我做什么 What I do:
+- 运行清洗单元：去异常列、标准化字段、转换数值类型、过滤目标标签为 Human/Bot。
+- 展示 [Code/report_outputs/pc1_cleaned_target_counts.csv](Code/report_outputs/pc1_cleaned_target_counts.csv)。
 
-### 收尾（30-45秒）
-综合图表看，类间在部分行为特征和文本统计上有可见差异，说明后续建模有可学习信号。基于这些证据，我认为当前已满足 Check 1 的核心要求。
+我怎么说 What I say:
+- 中文: 我完成了结构化字段清洗，保证标签只有 Human 和 Bot，并让数据类型可用于后续分析。
+- English: I cleaned structured fields, restricted labels to Human/Bot, and aligned data types for reliable analysis.
 
-## 我在讲解前的最后检查清单
-- Notebook 关键单元可运行。
-- 需要用到的图表和 CSV 已生成。
-- 报告内容与 Notebook 结果一致。
-- 明确说明“本次仅 Check 1，不包含模型训练与评估”。
+### Step 5: 目标分布与缺失值诊断 Analyze target and missing values
+我做什么 What I do:
+- 运行目标分布与缺失值单元，展示两张核心图。
+- 展示 [Code/report_outputs/pc1_missing_values_all.csv](Code/report_outputs/pc1_missing_values_all.csv)。
+
+我怎么说 What I say:
+- 中文: 我确认类别分布接近平衡，并识别了高缺失字段，为下一阶段建模处理做准备。
+- English: I verified near-balanced classes and identified high-missing fields as evidence for later modeling decisions.
+
+### Step 6: 数值特征 EDA Run numerical EDA
+我做什么 What I do:
+- 运行数值 EDA 单元，展示箱线图和均值对比图。
+- 展示 [Code/report_outputs/pc1_numeric_summary_by_class.csv](Code/report_outputs/pc1_numeric_summary_by_class.csv)。
+
+我怎么说 What I say:
+- 中文: 我比较了 Human 和 Bot 在行为数值特征上的分布差异，初步看到可学习信号。
+- English: I compared Human vs Bot numerical behavior distributions and observed early separability signals.
+
+### Step 7: 文本预处理与文本诊断 Run text preparation
+我做什么 What I do:
+- 运行文本单元：clean_text、小写化、去 URL/@、去噪声。
+- 展示清洗后文本和长度统计。
+- 展示 [Code/report_outputs/pc1_top_words.csv](Code/report_outputs/pc1_top_words.csv)。
+
+我怎么说 What I say:
+- 中文: 文本已经转换为 token-ready 形态，并补充长度特征用于后续特征工程。
+- English: The text is transformed into a token-ready format, and length-based diagnostics are added for future feature engineering.
+
+### Step 8: 展示最终就绪面板 Show readiness summary
+我做什么 What I do:
+- 运行最后一个 readiness 单元。
+- 展示 [Code/report_outputs/pc1_readiness_summary.csv](Code/report_outputs/pc1_readiness_summary.csv)。
+
+我怎么说 What I say:
+- 中文: 到这里 Check 1 两个评分点都已完成，并且每一步都有可追溯文件证据。
+- English: At this point, both Check 1 rubric items are completed, and every step is backed by traceable evidence files.
+
+## 我可快速展示的证据 Quick Evidence List
+- [Code/report_outputs/pc1_raw_profile.csv](Code/report_outputs/pc1_raw_profile.csv)
+- [Code/report_outputs/pc1_cleaned_target_counts.csv](Code/report_outputs/pc1_cleaned_target_counts.csv)
+- [Code/report_outputs/pc1_missing_values_all.csv](Code/report_outputs/pc1_missing_values_all.csv)
+- [Code/report_outputs/pc1_numeric_summary_by_class.csv](Code/report_outputs/pc1_numeric_summary_by_class.csv)
+- [Code/report_outputs/pc1_text_length_stats_by_class.csv](Code/report_outputs/pc1_text_length_stats_by_class.csv)
+- [Code/report_outputs/pc1_top_words.csv](Code/report_outputs/pc1_top_words.csv)
+- [Code/artifacts/pc1_cleaned_dataset.csv](Code/artifacts/pc1_cleaned_dataset.csv)
+- [Code/artifacts/pc1_dataset_with_text_features.csv](Code/artifacts/pc1_dataset_with_text_features.csv)
+
+## Check 1 结束话术 Final Closing Lines
+- 中文: 我的 Check 1 已完成数据探索、非文本数据准备和文本准备，后续将进入特征工程与建模评估。
+- English: My Check 1 is complete for exploration, non-text preparation, and text preparation; next I will proceed to feature generation and model evaluation.
+
+## 讲解前最后检查 Final Pre-check
+- Notebook 关键单元已成功运行。
+- 关键图表和 CSV 文件已生成。
+- Report 与 Notebook 结论一致。
+- 现场明确声明本次仅为 Check 1 范围。
