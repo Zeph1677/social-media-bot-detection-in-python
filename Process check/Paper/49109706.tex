@@ -48,20 +48,24 @@
 \end{titlepage}
 
 \section{Introduction}
-Social media platforms such as X, formerly Twitter, are used by both individuals and automated accounts. While human users contribute organic conversations, bot accounts can amplify messages, distort engagement signals, and spread misinformation at scale. Detecting bot activity is therefore important for platform governance, research integrity, and reliable analytics \cite{cresci2017}.
+Social media platforms such as X, formerly Twitter, are populated by both genuine users and automated accounts. Bot accounts can inflate engagement, imitate human behaviour, and weaken the reliability of downstream analysis. For that reason, identifying social bots remains a practical classification problem as well as a data-quality problem \cite{cresci2017}.
 
-This report is intentionally limited to Progress Check 1 scope: data exploration, non-text data preparation, and text preparation. The provided training data contains 22,955 rows and combines free-text information with structured behavioural and metadata features. At this stage, no feature-generation extension, model training, or model evaluation is included.
+This report covers only the Progress Check 1 stage of the assignment. The work reported here focuses on three tasks: understanding the dataset, performing basic non-text preparation, and preparing tweet text for later feature engineering. The training data contains 22,955 records and combines a free-text tweet field with structured behavioural and metadata features. Model training, evaluation, and any final feature-generation pipeline are intentionally excluded from this stage.
 
-The objective of this stage is to produce a clean and analysis-ready dataset, provide exploratory evidence on data quality and class structure, and prepare tweet text into a token-ready format for later modelling stages.
+The purpose of the current stage is therefore to establish a clean analytical base, document the main data quality issues, and produce evidence that the text field has been standardised into a token-ready form for the next checkpoint.
+
+To support reproducibility, all figures and tables discussed in this report were generated directly from the notebook version prepared for Check 1.
 
 \section{Data Exploration}
-The target variable, \textit{User\_Label}, has two classes: Human and Bot. Data quality checks showed that there were no duplicate rows after cleaning and standardisation. The final analytical dataset retained 22,955 rows. The class distribution was also balanced, with 11,519 Human records and 11,436 Bot records. This near balance is useful because it allows model metrics such as accuracy and F1-score to be interpreted directly without strong class-prior distortion.
+The target variable, \textit{User\_Label}, has two classes: Human and Bot. After the cleaning steps in the notebook, the final dataset retained 22,955 rows, with 11,519 Human records and 11,436 Bot records. This is a useful outcome because the class balance is close enough that later classification metrics will not be dominated by a severe prior imbalance.
 
-The dataset contains three broad feature groups. First, \textit{Tweet\_Text} captures tweet content as free text. Second, categorical metadata variables describe message format and posting context, including tweet type, source, and reply settings. Third, numerical and historical variables represent behaviour and engagement, including retweet count, like count, account age in hours, and average like count.
+The dataset can be understood as three related feature groups. First, \textit{Tweet\_Text} captures the actual content of the tweet. Second, categorical variables such as \textit{Tweet\_Type}, \textit{Tweet\_Source}, and \textit{Tweet\_Reply\_Settings} describe the format and metadata of the tweet. Third, numerical variables such as retweet count, like count, and account-history indicators describe user activity and engagement.
 
-Missing-value diagnostics highlighted two major gaps: \textit{Average\_Quote\_Count} had 21,803 missing values (94.98\%), and \textit{Tweet\_Has\_Geo\_Info} had 18,447 missing values (80.36\%). In Check 1, these patterns are documented and interpreted as data quality evidence; full imputation strategy is deferred to later modelling stages. The exploratory plots suggested meaningful differences between classes in engagement behaviour and account-history timing. For instance, Humans showed a higher mean \textit{Like\_Count} and \textit{Average\_Like\_Count}, while Bots showed a substantially higher mean \textit{Hours\_Since\_First\_Tweet}.
+The missing-value profile showed that the raw dataset was uneven in quality. Some variables had only a small number of gaps, while others were almost entirely missing. Two examples stand out: \textit{Average\_Quote\_Count} contained 21,803 missing values (94.98\%), and \textit{Tweet\_Has\_Geo\_Info} contained 18,447 missing values (80.36\%). These fields were therefore more useful as evidence of data quality than as clean analytical inputs at this stage. The notebook records the missingness before and after basic cleaning so that the effect of each decision is transparent.
 
-Figure \ref{fig:target_missing} presents the balanced target distribution and the main missing-value profile. Figure \ref{fig:numeric_box} and Figure \ref{fig:numeric_mean} summarise numerical behaviour differences. Figure \ref{fig:cat_class} shows class proportions across key categorical features, and Figure \ref{fig:top_words} summarises the most frequent terms in cleaned tweet text.
+The exploratory figures also suggest that the Human and Bot classes do not behave identically. For several numerical variables, the distributions differ noticeably across classes. In particular, the Human class tends to have higher average engagement values such as \textit{Like\_Count} and \textit{Average\_Like\_Count}, while the Bot class tends to show a higher \textit{Hours\_Since\_First\_Tweet} average. These differences are not yet model results, but they provide early evidence that the structured features contain useful signal.
+
+Figure \ref{fig:target_missing} summarises the target distribution and the largest missing-value fields. Figure \ref{fig:numeric_box} and Figure \ref{fig:numeric_mean} show the numerical comparisons by class. Figure \ref{fig:cat_class} presents the categorical feature proportions by class. Figure \ref{fig:top_words} summarises the most frequent words after text cleaning and stop-word filtering.
 
 \begin{figure}[H]
     \centering
@@ -99,11 +103,17 @@ Figure \ref{fig:target_missing} presents the balanced target distribution and th
 \end{figure}
 
 \section{Text Preparation}
-Text preparation in Check 1 was performed using a reproducible cleaning function applied to \textit{Tweet\_Text}. The workflow converted text to lowercase, removed URLs and user mentions, removed punctuation and non-letter symbols, normalised whitespace, and generated a cleaned text column for later tokenisation.
+Text preparation in the notebook was carried out through a single reproducible cleaning function applied to \textit{Tweet\_Text}. The function lowercased the text, removed URLs, removed user mentions, stripped the hashtag symbol, removed non-letter characters, and collapsed repeated whitespace. The result was stored in a separate cleaned text column so that the raw tweet text remained available for comparison.
 
-To support transparent evidence, two additional diagnostics were created: tweet character length and tweet word count. Class-wise boxplots indicate small but visible distribution differences between Human and Bot tweets. The top-word frequency plot summarises the dominant lexical patterns after stop-word filtering and basic noise removal.
+Two simple diagnostics were added to show what the cleaning achieved. The first was tweet character length, which helps show the size of each tweet before tokenisation. The second was tweet word count, which shows how many tokens remain after basic cleaning. These summaries were then compared across the Human and Bot classes, and the notebook also produced a top-word frequency chart after filtering stop words and common tweet noise such as ``rt'' and short URL fragments.
 
-These outputs confirm that the text field is now prepared in a consistent, token-ready format and suitable for feature generation in Progress Check 2.
+The main purpose of this section is not to build a model yet. Instead, it demonstrates that the text is consistently cleaned, easy to inspect, and ready to be converted into a text feature representation in the next stage of the assignment.
+
+The notebook also includes a supplementary multivariate Gaussian-style imputation block for the numerical columns. It is shown only as an additional cleaning experiment and does not change the fact that this report is limited to Check 1.
+
+\section{Future Work}
+
+% Placeholder intentionally left incomplete to show that this report stops at Check 1.
 
 
 \section{References}
