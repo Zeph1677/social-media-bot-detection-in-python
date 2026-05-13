@@ -1,5 +1,8 @@
 import re, pathlib
-p=pathlib.Path(r'e:\vscode\BISM3206-A1\Paper\49109706.tex')
+
+# p=pathlib.Path(r'e:\vscode\BISM3206-A1\Paper\49109706.tex')
+p=pathlib.Path(r'D:\Software_yun\A_code\BISM3206-A1\Paper\49109706.tex')
+
 tex=p.read_text(encoding='utf-8')
 # keep only document body
 m=re.search(r'\\begin\{document\}(.*)\\end\{document\}', tex, flags=re.S)
