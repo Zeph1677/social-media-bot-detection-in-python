@@ -1,0 +1,15 @@
+﻿# LaTeX build artifacts
+Paper/*.aux
+Paper/*.fdb_latexmk
+Paper/*.fls
+Paper/*.log
+Paper/*.out
+Paper/*.synctex.gz
+Paper/*.pdf
+
+# Notebook checkpoints
+Code/.ipynb_checkpoints/
+
+# Python cache
+**/__pycache__/
+*.pyc
