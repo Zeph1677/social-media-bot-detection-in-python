@@ -1,0 +1,129 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{times}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black,
+    citecolor=black,
+    pdftitle={Detecting Social Bots Using Machine Learning},
+    pdfauthor={Haoyun Jiang}
+}
+
+\setstretch{1.0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.75em}
+\setlength{\emergencystretch}{3em}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\LARGE Detecting Social Bots: Using Machine Learning to Classify Human vs Bot Accounts on X (Twitter)\par}
+    \vspace{1.5cm}
+    {\large BISM3206 Assignment\par}
+    \vspace{0.75cm}
+    {\large 2026 S1\par}
+    \vfill
+    {\large Student Name: Haoyun Jiang\par}
+    \vspace{0.2cm}
+    {\large Student ID: 49109706\par}
+    \vspace{0.2cm}
+    {\large Word Count: Check 1 version\par}
+    \vspace*{1.5cm}
+\end{titlepage}
+
+\section{Introduction}
+Social media platforms such as X, formerly Twitter, are used by both individuals and automated accounts. While human users contribute organic conversations, bot accounts can amplify messages, distort engagement signals, and spread misinformation at scale. Detecting bot activity is therefore important for platform governance, research integrity, and reliable analytics \cite{cresci2017}.
+
+This report is intentionally limited to Progress Check 1 scope: data exploration, non-text data preparation, and text preparation. The provided training data contains 22,955 rows and combines free-text information with structured behavioural and metadata features. At this stage, no feature-generation extension, model training, or model evaluation is included.
+
+The objective of this stage is to produce a clean and analysis-ready dataset, provide exploratory evidence on data quality and class structure, and prepare tweet text into a token-ready format for later modelling stages.
+
+\section{Data Exploration}
+The target variable, \textit{User\_Label}, has two classes: Human and Bot. Data quality checks showed that there were no duplicate rows after cleaning and standardisation. The final analytical dataset retained 22,955 rows. The class distribution was also balanced, with 11,519 Human records and 11,436 Bot records. This near balance is useful because it allows model metrics such as accuracy and F1-score to be interpreted directly without strong class-prior distortion.
+
+The dataset contains three broad feature groups. First, \textit{Tweet\_Text} captures tweet content as free text. Second, categorical metadata variables describe message format and posting context, including tweet type, source, and reply settings. Third, numerical and historical variables represent behaviour and engagement, including retweet count, like count, account age in hours, and average like count.
+
+Missing-value diagnostics highlighted two major gaps: \textit{Average\_Quote\_Count} had 21,803 missing values (94.98\%), and \textit{Tweet\_Has\_Geo\_Info} had 18,447 missing values (80.36\%). In Check 1, these patterns are documented and interpreted as data quality evidence; full imputation strategy is deferred to later modelling stages. The exploratory plots suggested meaningful differences between classes in engagement behaviour and account-history timing. For instance, Humans showed a higher mean \textit{Like\_Count} and \textit{Average\_Like\_Count}, while Bots showed a substantially higher mean \textit{Hours\_Since\_First\_Tweet}.
+
+Figure \ref{fig:target_missing} presents the balanced target distribution and the main missing-value profile. Figure \ref{fig:numeric_box} and Figure \ref{fig:numeric_mean} summarise numerical behaviour differences. Figure \ref{fig:cat_class} shows class proportions across key categorical features, and Figure \ref{fig:top_words} summarises the most frequent terms in cleaned tweet text.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../Code/figures/target_distribution_missing_values.png}
+    \caption{Target distribution and top missing fields.}
+    \label{fig:target_missing}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../Code/figures/numeric_feature_boxplots.png}
+    \caption{Numerical feature boxplots by class.}
+    \label{fig:numeric_box}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../Code/figures/numeric_feature_mean_comparison.png}
+    \caption{Mean comparison of numerical features by class.}
+    \label{fig:numeric_mean}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../Code/figures/categorical_features_by_class.png}
+    \caption{Categorical feature proportions by class.}
+    \label{fig:cat_class}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../Code/figures/tweet_top_words.png}
+    \caption{Top 20 frequent words in cleaned tweet text.}
+    \label{fig:top_words}
+\end{figure}
+
+\section{Text Preparation}
+Text preparation in Check 1 was performed using a reproducible cleaning function applied to \textit{Tweet\_Text}. The workflow converted text to lowercase, removed URLs and user mentions, removed punctuation and non-letter symbols, normalised whitespace, and generated a cleaned text column for later tokenisation.
+
+To support transparent evidence, two additional diagnostics were created: tweet character length and tweet word count. Class-wise boxplots indicate small but visible distribution differences between Human and Bot tweets. The top-word frequency plot summarises the dominant lexical patterns after stop-word filtering and basic noise removal.
+
+These outputs confirm that the text field is now prepared in a consistent, token-ready format and suitable for feature generation in Progress Check 2.
+
+\section{Process Check 1 Summary}
+This submission intentionally includes only Progress Check 1 requirements:
+
+\begin{itemize}[leftmargin=*]
+    \item Data loading from the original assignment dataset.
+    \item Non-text data cleaning, type conversion, duplicate checks, and label validation.
+    \item Missing-value profiling and target-distribution analysis.
+    \item Numerical and categorical exploratory visualisations.
+    \item Text cleaning and text-length diagnostics.
+\end{itemize}
+
+Model training, model comparison, and model evaluation are excluded in this version and will be presented in Progress Check 2.
+
+\section{References}
+\begin{thebibliography}{99}
+
+\bibitem{cresci2017}
+Cresci, S., Di Pietro, R., Petrocchi, M., Spognardi, A., and Tesconi, M. (2017). The paradigm-shift of social spambots: Evidence, theories, and tools for the arms race. In \textit{Proceedings of the 26th International Conference on World Wide Web Companion} (pp. 963--972).
+
+\end{thebibliography}
+
+\end{document}
