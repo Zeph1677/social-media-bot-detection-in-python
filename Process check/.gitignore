@@ -9,7 +9,6 @@ Paper/*.pdf
 
 # Notebook checkpoints
 Code/.ipynb_checkpoints/
-Code/figures/
 Code/artifacts/
 Code/report_outputs/
 
