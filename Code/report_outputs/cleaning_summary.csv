@@ -1,0 +1,7 @@
+﻿Metric,Value
+Rows after cleaning,22955
+Rows removed for invalid labels,0
+Duplicate rows,0
+Missing cells before cleaning,46197
+Categorical missing values replaced with 'Missing',19466
+Missing cells after cleaning,26731
