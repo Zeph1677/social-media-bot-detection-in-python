@@ -43,7 +43,7 @@
     \vspace{0.2cm}
     {\large Student ID: 49109706\par}
     \vspace{0.2cm}
-    {\large Word Count: 1,415\par}
+    {\large Word Count: 1,253\par}
     \vspace*{1.5cm}
 \end{titlepage}
 
@@ -107,16 +107,14 @@ To maintain scientific validity, all preprocessing steps were embedded inside sc
 
 Three models were compared using 3-fold stratified cross-validation: a baseline Logistic Regression pipeline, an enhanced Logistic Regression pipeline with additional engineered features, and a Linear SVM benchmark \cite{cortes1995,scikit-learn}. Logistic Regression was chosen as the primary benchmark because it is robust for sparse text representations and provides direct coefficient interpretation. Hyperparameter tuning was conducted for the enhanced Logistic Regression model using grid search on parameter \textit{C} with values \{0.25, 0.5, 1.0, 2.0, 3.0\}, and \textit{C}=0.25 produced the best cross-validated F1-score.
 
-Model selection prioritised F1-score while also reporting accuracy, precision, recall, and ROC-AUC. This is appropriate for bot detection because both false positives (misclassifying humans as bots) and false negatives (missing actual bots) are operationally costly. Given the near-balanced class distribution, a random baseline is approximately 0.50 accuracy; therefore, model performance should be interpreted relative to this baseline rather than in isolation.
+Model selection prioritised F1-score while also reporting accuracy, precision, recall, and ROC-AUC, as both false positives (misclassifying humans as bots) and false negatives (missing actual bots) are operationally costly. Given the near-balanced class distribution, a random baseline is approximately 0.50 accuracy.
 
-Cross-validation results confirmed that the enhanced Logistic Regression model outperformed both the baseline Logistic Regression and Linear SVM in this setting. The baseline Logistic Regression achieved mean Accuracy 0.6296, Precision 0.6254, Recall 0.6401, F1-score 0.6326, and ROC-AUC 0.6854. The enhanced Logistic Regression achieved mean Accuracy 0.6343, Precision 0.6319, Recall 0.6370, F1-score 0.6344, and ROC-AUC 0.6904. Linear SVM achieved mean Accuracy 0.6011, Precision 0.5992, Recall 0.6021, F1-score 0.6006, and ROC-AUC 0.6412. The engineered-feature pipeline produced a measurable uplift over the baseline model (CV F1: +0.0018) and was therefore selected for final testing.
-
-From a strict model governance perspective, this choice also reflects a trade-off decision: the enhanced Logistic Regression model offers better discrimination than both alternatives while preserving transparency through interpretable coefficients. This interpretability supports managerial review, model-risk communication, and policy justification, which are more difficult to achieve with less transparent approaches in operational moderation settings.
+Cross-validation confirmed that the enhanced Logistic Regression outperformed both alternatives. The baseline Logistic Regression achieved mean Accuracy 0.6296, F1-score 0.6326, and ROC-AUC 0.6854. The enhanced Logistic Regression achieved mean Accuracy 0.6343, F1-score 0.6344, and ROC-AUC 0.6904. Linear SVM achieved mean Accuracy 0.6011, F1-score 0.6006, and ROC-AUC 0.6412. The engineered-feature pipeline produced a measurable uplift (CV F1: +0.0018) and was selected for final testing. This model also preserves transparency through interpretable coefficients, supporting managerial review and policy justification.
 
 \section{Model Evaluation}
 The final model was evaluated on a hold-out test set. Performance was stable relative to cross-validation and showed balanced discrimination across classes. The test metrics were Accuracy 0.6504, Precision 0.6464, Recall 0.6585, F1-score 0.6524, and ROC-AUC 0.7087. These values indicate moderate but meaningful predictive ability for this behavioural-text classification task and represent an improvement over the pre-enhancement baseline.
 
-The confusion matrix further clarifies model behaviour. Out of Human instances, 1,480 were correctly identified and 824 were misclassified as Bot. Out of Bot instances, 1,506 were correctly identified and 781 were misclassified as Human. The model therefore captures slightly more Bot accounts than it misses (recall 0.6585), which is useful for screening contexts where missing bots is costly.
+The confusion matrix shows 1,480 Human instances correctly identified (824 misclassified as Bot) and 1,506 Bot instances correctly identified (781 misclassified as Human). The model captures slightly more Bot accounts than it misses (recall 0.6585), which is useful for screening contexts where missing bots is costly.
 
 \begin{table}[H]
     \centering
@@ -146,18 +144,18 @@ Feature-importance interpretation from logistic coefficients supports behavioura
     \label{fig:coef}
 \end{figure}
 
-Misclassification analysis showed several Human tweets with highly promotional wording or repeated repost patterns being predicted as Bot. Conversely, some Bot tweets with natural conversational language were predicted as Human. This indicates that lexical overlap between sophisticated bots and active human users remains a key challenge. Therefore, the model should be used as a decision-support screening tool rather than a standalone enforcement mechanism.
+Lexical overlap between sophisticated bots and active human users remains a key challenge: some promotional human tweets are misclassified as Bot, and conversational bot tweets evade detection. The model should therefore be used as a decision-support screening tool rather than a standalone enforcement mechanism.
 
 \section{Findings \& Conclusion}
 This study demonstrates that social bot detection on X can be implemented effectively through a supervised pipeline that combines text, metadata, and behavioural history. The central finding is that mixed-feature modelling is more informative than text-only modelling. Behavioural variables, especially activity history and engagement context, contributed substantially to separability.
 
 The tuned enhanced Logistic Regression model delivered the strongest balance of performance, interpretability, and reproducibility among tested candidates. Its test-set F1-score of 0.6524 and ROC-AUC of 0.7087 indicate that the approach is useful for practical first-pass screening, although not sufficient for fully automated moderation decisions without secondary review. Relative to the earlier baseline pipeline, the optimised model improved both discrimination and class-level balance.
 
-For business application, a staged deployment strategy is recommended. In a first stage, accounts with high bot probability can be prioritised for analyst review rather than automatically sanctioned. In a second stage, decision thresholds can be tuned by policy objective (for example, reducing false positives in customer-service contexts versus increasing bot recall in misinformation monitoring). This aligns technical performance with practical risk appetite and governance requirements.
+For business application, accounts with high bot probability should be prioritised for analyst review rather than automatically sanctioned, with decision thresholds tuned by policy objective (e.g., reducing false positives in customer-service contexts versus maximising bot recall in misinformation monitoring).
 
-Two limitations remain important. First, missingness is very high for selected fields (for example, \textit{Average\_Quote\_Count}), which constrains those features' reliability. Second, behavioural adaptation by bots means feature drift is likely over time, consistent with prior social bot arms-race findings \cite{cresci2017}. Future work should evaluate temporal validation, richer contextual language embeddings, and ensemble approaches that combine linear text models with non-linear interaction learners.
+Two limitations remain. First, missingness is very high for \textit{Average\_Quote\_Count}, constraining that feature's reliability. Second, behavioural adaptation by bots means feature drift is likely over time \cite{cresci2017}. Future work should explore temporal validation, contextual language embeddings, and ensemble methods.
 
-In conclusion, the final model should be interpreted as a practical and transparent screening classifier for identifying likely automated activity on X. It provides measurable predictive value and clear explanatory signals, while leaving room for further improvement through richer representations, threshold tuning based on operational costs, and ongoing re-training.
+In conclusion, the final model provides measurable predictive value and interpretable signals as a practical screening classifier for automated activity on X, with scope for further improvement through richer representations and ongoing re-training.
 
 \section{References}
 \begin{thebibliography}{99}
