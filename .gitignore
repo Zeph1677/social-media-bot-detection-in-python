@@ -26,10 +26,5 @@ TestResults.xml
 /BISM3206 Rubric V1(1).txt
 /note_BISM3206_MLinPra.md
 
-Paper/49109706.aux
-Paper/49109706.fdb_latexmk
-Paper/49109706.fls
-Paper/49109706.log
-Paper/49109706.out
-Paper/49109706.synctex.gz
-Paper/49109706.pdf
+Paper/
+!Paper/49109706.tex
