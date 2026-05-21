@@ -1,0 +1,7 @@
+Model,Accuracy,Precision,Recall,F1-score,ROC-AUC,PR-AUC,Balanced Accuracy,MCC
+XGBoost,0.6807,0.6758,0.6908,0.6832,0.7468,0.7304,0.6808,0.3617
+Weighted Soft Voting Ensemble,0.678,0.6752,0.6819,0.6785,0.7412,0.7271,0.678,0.356
+Advanced Logistic (With Markers),0.6471,0.644,0.6529,0.6483,0.7046,0.6935,0.6471,0.2943
+Advanced Logistic (No Markers),0.645,0.6405,0.6562,0.6481,0.7025,0.689,0.645,0.2902
+Baseline Logistic,0.6261,0.6199,0.6456,0.6324,0.6805,0.6641,0.6262,0.2526
+Calibrated Linear SVM,0.617,0.6156,0.6153,0.6154,0.6707,0.6611,0.617,0.234
