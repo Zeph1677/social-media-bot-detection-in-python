@@ -1,5 +1,5 @@
 Section,Observation
 Data,"Loaded 22,955 records with 52 columns after cleaning and normalization."
 Feature Engineering,"Combined lexical, character-level, missingness, historical-behaviour, metadata-consistency, and word-marker strengthening signals into one modeling pipeline."
-Model Selection,"Weighted soft voting ensemble selected with weights [1, 1, 2] and cross-validated F1-score 0.6811."
-Hold-out Performance,"Hold-out test F1-score reached 0.6790, ROC-AUC 0.7474, and PR-AUC 0.7379."
+Model Selection,"Weighted soft voting ensemble selected with weights [1, 1, 2] and cross-validated F1-score 0.6836."
+Hold-out Performance,"Hold-out test F1-score reached 0.6834, ROC-AUC 0.7470, and PR-AUC 0.7347."
