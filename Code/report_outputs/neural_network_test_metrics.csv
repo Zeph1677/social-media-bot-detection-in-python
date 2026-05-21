@@ -1,0 +1,2 @@
+,Accuracy,Precision,Recall,F1-score,ROC-AUC,PR-AUC,Balanced Accuracy,MCC,Cohen's Kappa,Brier Score,Log Loss
+MLP Neural Network,0.6456,0.6359,0.6751,0.6549,0.7075,0.6966,0.6457,0.2919,0.2914,0.2178,0.6256

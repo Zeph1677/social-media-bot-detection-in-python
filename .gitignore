@@ -28,3 +28,6 @@ TestResults.xml
 
 Paper/
 !Paper/49109706.tex
+
+# Large generated model artifacts that should not be committed
+Code/artifacts/neural_network_bot_classifier.joblib
