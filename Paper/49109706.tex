@@ -63,97 +63,108 @@ Figure \ref{fig:target_missing} presents the balanced target distribution and th
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{../Code/figures/target_distribution_missing_values.png}
+    \includegraphics[width=0.93\textwidth]{../Code/figures/target_distribution_missing_values.png}
     \caption{Target distribution and top missing fields.}
     \label{fig:target_missing}
 \end{figure}
 
+The first figure confirms that the target classes are well balanced, which makes comparison across accuracy, precision, and recall more meaningful. It also shows that missingness is concentrated in a small number of fields rather than spread evenly across the dataset.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{../Code/figures/numeric_feature_boxplots.png}
+    \includegraphics[width=0.93\textwidth]{../Code/figures/numeric_feature_boxplots.png}
     \caption{Numerical feature boxplots by class.}
     \label{fig:numeric_box}
 \end{figure}
 
+The boxplots show that several numerical variables have visibly different ranges across Human and Bot accounts. In particular, account age and the historical activity measures provide useful separation, even before model training.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{../Code/figures/numeric_feature_mean_comparison.png}
+    \includegraphics[width=0.93\textwidth]{../Code/figures/numeric_feature_mean_comparison.png}
     \caption{Mean comparison of numerical features by class.}
     \label{fig:numeric_mean}
 \end{figure}
 
+The mean-comparison chart reinforces the same pattern in a simpler form. Human accounts tend to have higher engagement on some measures, while bot accounts show stronger activity-history signals.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{../Code/figures/categorical_features_by_class.png}
+    \includegraphics[width=0.93\textwidth]{../Code/figures/categorical_features_by_class.png}
     \caption{Categorical feature proportions by class.}
     \label{fig:cat_class}
 \end{figure}
 
+This categorical view is especially helpful because it links class behaviour to tweet source, tweet type, and attachment patterns. These are not isolated clues, but repeated behavioural signatures that the model can learn from.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{../Code/figures/tweet_top_words.png}
+    \includegraphics[width=0.93\textwidth]{../Code/figures/tweet_top_words.png}
     \caption{Top 20 frequent words in cleaned tweet text.}
     \label{fig:top_words}
 \end{figure}
 
+The most frequent words provide a quick lexical snapshot of the corpus and support the later feature-engineering choices. They are useful as a bridge between exploratory analysis and the engineered marker features used in modelling.
+
 \section{Model Building}
-The modelling pipeline used a unified feature architecture. The text field (\textit{Tweet\_Text}) was transformed using TF-IDF vectorisation with unigrams and bigrams, English stop-word removal, \textit{min\_df}=2, and \textit{max\_features}=6000 \cite{manning2008}. Categorical variables were encoded using one-hot encoding with unknown-category tolerance. Numerical variables were imputed with medians and scaled using a standardisation step suitable for sparse output.
+The modelling pipeline combined TF-IDF text features, one-hot encoded metadata, and scaled numerical variables \cite{manning2008}. I also generated tweet-level structural features, engagement-gap measures, and marker-based lexical signals so the model could use both content and behaviour.
 
-To improve model quality, additional engineered features were created from both text behaviour and account behaviour. These included tweet-level structural signals (character length, word count, URL count, hashtag count, mention count, exclamation count, question count, uppercase ratio, and unique-word ratio) and behavioural signals (total engagement, historical engagement, engagement gaps relative to historical averages, and tweet activity rate over account age). This expanded the modelling table from 19 original columns to 34 columns.
+All preprocessing steps were kept inside scikit-learn pipelines and fit only on training folds, which prevented leakage from imputers, encoders, scalers, or the text vocabulary. The train-test split was stratified.
 
-To maintain scientific validity, all preprocessing steps were embedded inside scikit-learn pipelines and fitted only on training data within each fold, preventing data leakage from imputers, encoders, scalers, or text vocabulary into the hold-out set. The train-test split was stratified.
+I compared a baseline Logistic Regression pipeline, an enhanced Logistic Regression pipeline, a calibrated Linear SVM, XGBoost, and a weighted soft voting ensemble \cite{cortes1995,scikit-learn}. The strongest single model was XGBoost, but the tuned ensemble produced the best overall hold-out result. Grid search selected weights \{1, 2, 3\} for Logistic Regression, SVM, and XGBoost respectively.
 
-Three models were compared using 3-fold stratified cross-validation: a baseline Logistic Regression pipeline, an enhanced Logistic Regression pipeline with additional engineered features, and a Linear SVM benchmark \cite{cortes1995,scikit-learn}. Logistic Regression was chosen as the primary benchmark because it is robust for sparse text representations and provides direct coefficient interpretation. Hyperparameter tuning was conducted for the enhanced Logistic Regression model using grid search on parameter \textit{C} with values \{0.25, 0.5, 1.0, 2.0, 3.0\}, and \textit{C}=0.25 produced the best cross-validated F1-score.
-
-Model selection prioritised F1-score while also reporting accuracy, precision, recall, and ROC-AUC, as both false positives (misclassifying humans as bots) and false negatives (missing actual bots) are operationally costly. Given the near-balanced class distribution, a random baseline is approximately 0.50 accuracy.
-
-Cross-validation confirmed that the enhanced Logistic Regression outperformed both alternatives. The baseline Logistic Regression achieved mean Accuracy 0.6296, F1-score 0.6326, and ROC-AUC 0.6854. The enhanced Logistic Regression achieved mean Accuracy 0.6343, F1-score 0.6344, and ROC-AUC 0.6904. Linear SVM achieved mean Accuracy 0.6011, F1-score 0.6006, and ROC-AUC 0.6412. The engineered-feature pipeline produced a measurable uplift (CV F1: +0.0018) and was selected for final testing. This model also preserves transparency through interpretable coefficients, supporting managerial review and policy justification.
+Model selection prioritised F1-score while also reporting accuracy, precision, recall, ROC-AUC, and PR-AUC, because both false positives and false negatives matter in bot screening. Given the near-balanced class distribution, a random baseline is close to 0.50 accuracy.
 
 \section{Model Evaluation}
-The final model was evaluated on a hold-out test set. Performance was stable relative to cross-validation and showed balanced discrimination across classes. The test metrics were Accuracy 0.6504, Precision 0.6464, Recall 0.6585, F1-score 0.6524, and ROC-AUC 0.7087. These values indicate moderate but meaningful predictive ability for this behavioural-text classification task and represent an improvement over the pre-enhancement baseline.
+The final weighted soft voting ensemble was evaluated on the hold-out test set. It achieved Accuracy 0.6807, Precision 0.6770, Recall 0.6865, F1-score 0.6817, ROC-AUC 0.7511, and PR-AUC 0.7383. These results show a clear improvement over the earlier single-model baselines and indicate stronger ranking performance on the bot/human task.
 
-The confusion matrix shows 1,480 Human instances correctly identified (824 misclassified as Bot) and 1,506 Bot instances correctly identified (781 misclassified as Human). The model captures slightly more Bot accounts than it misses (recall 0.6585), which is useful for screening contexts where missing bots is costly.
+The confusion matrix shows 1,555 Human instances correctly identified and 1,570 Bot instances correctly identified, with 749 Humans and 717 Bots misclassified. The model therefore maintains a balanced error profile while slightly favouring bot detection.
 
 \begin{table}[H]
     \centering
-    \caption{Final model performance}
-    \begin{tabular}{lcccc}
+    \caption{Ensemble and neural network comparison}
+    \begin{tabular}{lccccccc}
         \toprule
-        Model & Accuracy & Precision & Recall & F1-score \\
+        Model & Accuracy & Precision & Recall & F1-score & ROC-AUC & PR-AUC & MCC \\
         \midrule
-        Enhanced Logistic Regression (C=0.25) & 0.6504 & 0.6464 & 0.6585 & 0.6524 \\
+        Soft Voting & 0.6807 & 0.6770 & 0.6865 & 0.6817 & 0.7511 & 0.7383 & 0.3614 \\
+        MLP Neural Network & 0.6456 & 0.6359 & 0.6751 & 0.6549 & 0.7075 & 0.6966 & 0.2919 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{../Code/figures/model_confusion_matrix_roc_curve.png}
-    \caption{Confusion matrix and ROC curve for the final model.}
+    \includegraphics[width=0.93\textwidth]{../Code/figures/ensemble_evaluation_panels.png}
+    \caption{Confusion matrix, ROC curve, and precision-recall curve for the final ensemble.}
     \label{fig:eval}
 \end{figure}
 
-Feature-importance interpretation from logistic coefficients supports behavioural plausibility. Strong positive coefficients (Bot direction) included terms such as \textit{read}, \textit{robots}, \textit{robotics}, \textit{community}, and \textit{business}, as well as \textit{Most\_Common\_Previous\_Source\_LinkedIn}. Strong negative coefficients (Human direction) included source and topic terms such as \textit{Tweet\_Source\_Sprinklr}, \textit{Tweet\_Source\_Twitter Media Studio}, \textit{russian}, \textit{ukraine}, and \textit{war}. The results suggest that both linguistic style and platform/source behaviour contribute to discrimination.
+Feature-importance interpretation from the logistic and tree-based members of the ensemble remains plausible. Positive logistic coefficients were dominated by short character n-grams and account-source patterns linked to bot-like behaviour, including \textit{char\_\_bot} and \textit{Most\_Common\_Previous\_Source\_LinkedIn}. Negative coefficients were more associated with source and reply-setting patterns such as \textit{Tweet\_Source\_Sprinklr} and \textit{Tweet\_Source\_Twitter Media Studio}. The XGBoost gain plot also highlighted reply settings, engagement history, and activity-rate variables, showing that behaviour and metadata both matter.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{../Code/figures/top_positive_negative_coefficients.png}
+    \includegraphics[width=0.93\textwidth]{../Code/figures/top_positive_negative_coefficients.png}
     \caption{Top positive and negative coefficients from logistic regression.}
     \label{fig:coef}
 \end{figure}
 
-Lexical overlap between sophisticated bots and active human users remains a key challenge: some promotional human tweets are misclassified as Bot, and conversational bot tweets evade detection. The model should therefore be used as a decision-support screening tool rather than a standalone enforcement mechanism.
+The coefficient plot is most readable when it is treated as an interpretive summary rather than a raw ranking table. The wrapped labels make it easier to see that many of the strongest signals come from source and character-pattern features rather than single obvious keywords.
+
+The neural network was competitive but weaker than the ensemble on every reported metric. Its F1-score of 0.6549 and ROC-AUC of 0.7075 are useful, but still below the tuned ensemble. This suggests that, for this dataset, a carefully engineered ensemble is a better fit than a standalone multilayer perceptron.
+
+Lexical overlap between sophisticated bots and active human users remains a key challenge: some promotional human tweets were classified as Bot, and some conversational bot tweets were missed. The model should therefore be used as a decision-support screening tool rather than a standalone enforcement mechanism.
 
 \section{Findings \& Conclusion}
-This study demonstrates that social bot detection on X can be implemented effectively through a supervised pipeline that combines text, metadata, and behavioural history. The central finding is that mixed-feature modelling is more informative than text-only modelling. Behavioural variables, especially activity history and engagement context, contributed substantially to separability.
+This study shows that social bot detection on X improves when text, metadata, behavioural history, and generated lexical signals are combined in a single supervised pipeline. The main result is that mixed-feature modelling is more useful than text-only modelling, because behavioural and source variables add clear separability.
 
-The tuned enhanced Logistic Regression delivered the strongest balance of performance, interpretability, and reproducibility. Its test-set F1-score of 0.6524 and ROC-AUC of 0.7087 indicate usefulness for practical first-pass screening, though not sufficient for fully automated moderation without secondary review.
+The tuned weighted soft voting ensemble delivered the best balance of performance and reliability, while the neural network remained competitive but weaker. Its test-set F1-score of 0.6817 and ROC-AUC of 0.7511 indicate useful screening value, though not enough for fully automated moderation without review.
 
-For business application, accounts with high bot probability should be prioritised for analyst review rather than automatically sanctioned, with decision thresholds tuned by policy objective (e.g., reducing false positives in customer-service contexts versus maximising bot recall in misinformation monitoring).
+For business use, high-risk accounts should be prioritised for analyst inspection rather than immediately sanctioned, with the threshold chosen to match the policy goal.
 
-Two limitations remain. First, missingness is very high for \textit{Average\_Quote\_Count}, constraining that feature's reliability. Second, behavioural adaptation by bots means feature drift is likely over time \cite{cresci2017}. Future work should explore temporal validation, contextual language embeddings, and ensemble methods.
+Two limitations remain. First, missingness is very high for \textit{Average\_Quote\_Count}, which reduces confidence in that variable. Second, bot behaviour changes over time, so feature drift is likely \cite{cresci2017}. Future work should test temporal validation and richer language representations.
 
-In conclusion, the final model provides measurable predictive value and interpretable signals as a practical screening classifier for automated activity on X, with scope for further improvement through richer representations and ongoing re-training.
+In conclusion, the final ensemble provides measurable predictive value and interpretable signals as a practical screening classifier for automated activity on X, with further gains likely from better drift handling and representation learning.
 
 \section{References}
 \begin{thebibliography}{99}
