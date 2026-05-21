@@ -98,9 +98,11 @@ The most frequent words provide a quick lexical snapshot of the corpus and suppo
 \section{Text Preparation \& Feature Generation}
 Text preparation was explicitly implemented prior to vectorisation. The \texttt{clean\_text()} routine converted text to lowercase, removed URLs, user mentions, and hash symbols, stripped non-letter characters, removed residual artifacts such as \texttt{amp} and \texttt{rt}, and normalised spacing. This produced a consistent lexical surface for downstream TF-IDF and chi-squared screening while reducing noise from platform formatting tokens.
 
-Feature generation combined lecture-based techniques with additional externally researched enhancements. First, the baseline text representation used unigram-bigram TF-IDF. Second, I generated tweet-structure features such as URL count, hashtag count, mention count, punctuation counts, digit ratio, uppercase ratio, average word length, and unique-word ratio. Third, I created behavioral and consistency features from non-text fields, including \textit{Tweet\_Activity\_Rate}, current-versus-historical engagement ratios, and indicator variables for whether current source/type/attachment/reply setting differed from historical norms.
+Feature generation combined lecture-based techniques with additional externally researched enhancements. The lecture baseline included TF-IDF, one-hot encoding for categorical metadata, and scaled numerical variables. Beyond this baseline, I added feature blocks designed to capture bot behaviour from multiple perspectives. First, tweet-structure features (URL count, hashtag count, mention count, punctuation density, digit ratio, uppercase ratio, average word length, unique-word ratio) captured stylistic patterns often seen in automated promotional content. Second, historical-behaviour features (for example \textit{Tweet\_Activity\_Rate}, engagement gaps from historical averages, and current-to-historical engagement ratios) captured whether a post was consistent with an account's prior profile. Third, metadata-consistency indicators identified abrupt changes in source, tweet type, attachment type, and reply settings relative to historical norms, which can indicate scripted or campaign-like automation.
 
-To satisfy the rubric requirement for meaningful new feature generation, I added lexical-marker and chi-squared-derived features. Marker features measured bot-like and human-like token densities, marker count differences, and call-to-action presence. I then applied chi-squared term screening on TF-IDF unigrams and bigrams to identify statistically discriminative lexical items, producing weighted features such as \textit{Chi2\_Bot\_Score}, \textit{Chi2\_Human\_Score}, \textit{Chi2\_Score\_Diff}, phrase-hit densities, and signed log-odds statistics. Representative Bot-skewed terms included ``congratulations,'' ``giveaway,'' ``nft,'' and ``crypto,'' while Human-skewed terms included ``ukraine,'' ``war,'' and ``tonight.'' Figure \ref{fig:chi2_words} summarises the highest chi-squared terms by class direction.
+To satisfy the rubric requirement for meaningful new feature generation, I added lexical-marker and chi-squared-derived features. Marker features measured bot-like and human-like token densities, marker count differences, and call-to-action presence. However, initial marker summaries showed that manually curated word lists were not fully separable in this corpus, since some Bot tweets also contained substantial ``human-style'' vocabulary. This motivated a data-driven extension: chi-squared term screening on unigram-bigram TF-IDF representations, followed by weighted scoring and signed log-odds features. These externally researched additions (chi-squared weighted lexical scoring and signed log-odds aggregation) go beyond the core lecture pipeline and were introduced to improve discriminative power under lexical overlap.
+
+The resulting engineered variables included \textit{Chi2\_Bot\_Score}, \textit{Chi2\_Human\_Score}, \textit{Chi2\_Score\_Diff}, phrase-hit densities, and strong-signal flags from log-odds extrema. Representative Bot-skewed terms included ``congratulations,'' ``giveaway,'' ``nft,'' and ``crypto,'' while Human-skewed terms included ``ukraine,'' ``war,'' and ``tonight.'' Figure \ref{fig:chi2_words} summarises the highest chi-squared terms by class direction.
 
 \begin{figure}[H]
     \centering
@@ -109,18 +111,38 @@ To satisfy the rubric requirement for meaningful new feature generation, I added
     \label{fig:chi2_words}
 \end{figure}
 
-The generated feature space provided measurable uplift. In cross-validation, Baseline Logistic Regression achieved F1-score 0.6324, whereas the advanced logistic pipeline with engineered features reached 0.6483. This gain indicates that the engineered lexical-behavioral signals contributed additional separability beyond a basic text-plus-tabular baseline.
+The generated feature space provided measurable uplift. In cross-validation, Baseline Logistic Regression achieved F1-score 0.6324, whereas the advanced logistic pipeline with engineered features reached 0.6483. Although the absolute gain was moderate, it was consistent with improvements in ROC-AUC (0.6805 to 0.7046) and MCC (0.2526 to 0.2943), indicating stronger ranking quality and class-separation reliability. This pattern supports the argument that engineered lexical-behavioral signals contributed additional separability beyond a basic text-plus-tabular baseline.
 
 \section{Model Building \& Evaluation}
 All preprocessing and modelling steps were encapsulated inside scikit-learn pipelines fit only on training folds, which reduced data leakage risk from vocabulary construction, scaling, encoding, and imputation \cite{scikit-learn}. The train-test split was stratified and model comparison used repeated cross-validation metrics (Accuracy, Precision, Recall, F1-score, ROC-AUC, PR-AUC, Balanced Accuracy, and MCC).
 
-I compared six model configurations: Baseline Logistic Regression, Advanced Logistic Regression (with and without marker features), Calibrated Linear SVM, XGBoost, and a weighted soft-voting ensemble \cite{cortes1995}. In cross-validation, XGBoost achieved the strongest F1-score (0.6832), while the tuned soft-voting ensemble remained highly competitive (0.6785). To optimise ensemble behavior, grid search selected classifer weights for Logistic Regression, SVM, and XGBoost based on F1-score.
+I compared six model configurations: Baseline Logistic Regression, Advanced Logistic Regression (with and without marker features), Calibrated Linear SVM, XGBoost, and a weighted soft-voting ensemble \cite{cortes1995}. Cross-validation results are reported in Table 1. XGBoost produced the highest mean F1-score (0.6832), while the weighted ensemble was close (0.6785) with stable precision-recall balance. The calibrated SVM underperformed relative to tree and ensemble approaches. This comparison matters because it shows a practical trade-off: a single strong learner may maximise one metric, while an ensemble can deliver more robust multi-metric behaviour across folds.
+
+To optimise ensemble behavior, grid search selected classifier weights for Logistic Regression, SVM, and XGBoost using F1-score as the refit objective. I prioritised F1 because the task involves both false-positive and false-negative costs: incorrectly flagging a human account creates reputational and moderation burden, while missing a bot weakens platform trust and monitoring quality.
+
+\begin{table}[H]
+    \centering
+    \caption{Cross-validation comparison across candidate models}
+    \small
+    \begin{tabular}{p{4.4cm}ccccc}
+        \toprule
+        Model & F1-score & ROC-AUC & Precision & Recall & MCC \\
+        \midrule
+        XGBoost & 0.6832 & 0.7468 & 0.6758 & 0.6908 & 0.3617 \\
+        Weighted Soft Voting Ensemble & 0.6785 & 0.7412 & 0.6752 & 0.6819 & 0.3560 \\
+        Advanced Logistic (With Markers) & 0.6483 & 0.7046 & 0.6440 & 0.6529 & 0.2943 \\
+        Advanced Logistic (No Markers) & 0.6481 & 0.7025 & 0.6405 & 0.6562 & 0.2902 \\
+        Baseline Logistic & 0.6324 & 0.6805 & 0.6199 & 0.6456 & 0.2526 \\
+        Calibrated Linear SVM & 0.6154 & 0.6707 & 0.6156 & 0.6153 & 0.2340 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
 The selected weighted soft-voting ensemble was then evaluated on the hold-out test set. It achieved Accuracy 0.6807, Precision 0.6770, Recall 0.6865, F1-score 0.6817, ROC-AUC 0.7511, PR-AUC 0.7383, and MCC 0.3614. The confusion matrix showed balanced error behavior (1,555 true Human and 1,570 true Bot classifications), indicating that performance gains were not achieved by collapsing toward one class.
 
 \begin{table}[H]
     \centering
-    \caption{Ensemble and neural network comparison}
+    \caption{Hold-out test comparison: ensemble and neural network}
     \small
     \begin{tabular}{p{3.2cm}ccccccc}
         \toprule
@@ -132,7 +154,7 @@ The selected weighted soft-voting ensemble was then evaluated on the hold-out te
     \end{tabular}
 \end{table}
 
-Table 1 confirms that the ensemble outperformed the standalone MLP neural network across all reported metrics, including F1-score (0.6817 vs 0.6549) and ROC-AUC (0.7511 vs 0.7075). This evidence supports the decision to prioritise the ensemble as the final model for this dataset.
+Table 2 confirms that the ensemble outperformed the standalone MLP neural network across all reported metrics, including F1-score (0.6817 vs 0.6549) and ROC-AUC (0.7511 vs 0.7075). This evidence supports the decision to prioritise the ensemble as the final model for this dataset.
 
 \begin{figure}[H]
     \centering
@@ -150,7 +172,7 @@ This study shows that social bot detection on X improves when text, metadata, be
 
 The tuned weighted soft voting ensemble delivered the best balance of performance and reliability, while the neural network remained competitive but weaker. Its test-set F1-score of 0.6817 and ROC-AUC of 0.7511 indicate useful screening value, though not enough for fully automated moderation without review.
 
-For business use, high-risk accounts should be prioritised for analyst inspection rather than immediately sanctioned, with the threshold chosen to match the policy goal.
+For business use, high-risk accounts should be prioritised for analyst inspection rather than immediately sanctioned, with the threshold chosen to match the policy goal. In a stricter bot-surveillance setting, lowering the decision threshold from 0.50 to around 0.40 would usually increase recall and reduce missed bots, but it would also increase false positives and therefore review workload on legitimate human accounts. In contrast, a higher threshold may be appropriate when minimising false accusations is the primary objective.
 
 Two limitations remain. First, missingness is very high for \textit{Average\_Quote\_Count}, which reduces confidence in that variable. Second, bot behaviour changes over time, so feature drift is likely \cite{cresci2017}. Future work should test temporal validation and richer language representations.
 
