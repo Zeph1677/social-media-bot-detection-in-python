@@ -1,3 +1,0 @@
-Model,Accuracy,Precision,Recall,F1-score,ROC-AUC,PR-AUC,Balanced Accuracy,MCC
-Weighted Soft Voting Ensemble,0.6813,0.6765,0.6904,0.6834,0.747,0.7347,0.6814,0.3628
-MLP Neural Network,0.614,0.5758,0.8553,0.6882,0.6977,0.6836,0.6149,0.262

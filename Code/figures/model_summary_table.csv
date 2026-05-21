@@ -1,9 +1,0 @@
-Metric,Value
-Cross-validated F1,0.6836
-Test Accuracy,0.6813
-Test Precision,0.6765
-Test Recall,0.6904
-Test F1,0.6834
-Test ROC-AUC,0.747
-Test PR-AUC,0.7347
-Test MCC,0.3628

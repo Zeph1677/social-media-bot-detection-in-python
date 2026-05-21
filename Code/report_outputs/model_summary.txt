@@ -1,7 +1,0 @@
-Best model: Logistic Regression
-Best cross-validated F1: 0.6428
-Test Accuracy: 0.6469
-Test Precision: 0.6427
-Test Recall: 0.6559
-Test F1-score: 0.6492
-Test ROC-AUC: 0.7074

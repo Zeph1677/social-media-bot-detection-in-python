@@ -1,7 +1,0 @@
-Rows after cleaning: 22,955
-Columns after cleaning: 34
-Target classes: {'Bot': 11436, 'Human': 11519}
-Best model params: {'clf__C': 0.25}
-Best CV F1: 0.6428
-Test F1: 0.6492
-Test ROC-AUC: 0.7074

@@ -1,2 +1,0 @@
-,Accuracy,Precision,Recall,F1-score,ROC-AUC,PR-AUC,Balanced Accuracy,MCC
-MLP Neural Network,0.614,0.5758,0.8553,0.6882,0.6977,0.6836,0.6149,0.262
