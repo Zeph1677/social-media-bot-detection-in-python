@@ -176,6 +176,8 @@ For business use, the alert threshold should match policy goals. In recall-prior
 
 Tiered alerts offer one practical implementation path: lower-confidence cases can be queued for monitoring, while higher-confidence cases can be escalated for faster analyst review. This helps control workload while maintaining due process.
 
+From an operational perspective, this type of classifier is most useful when combined with routine governance checks. Managers should monitor not only overall model accuracy, but also whether false positives become concentrated in particular campaign styles, topics, or user segments. A regular review cycle would allow the organisation to recalibrate thresholds, refresh training data, and update lexical indicators as platform behaviour evolves. This would reduce the risk that a model which performs well today gradually becomes less reliable in future moderation or trust-and-safety decisions. It also supports clearer accountability by linking automated scores to a documented escalation process rather than opaque one-step enforcement.
+
 Two limitations remain. First, the original missingness was very high for a key engagement-history measure; although estimation enabled complete modelling, this still lowers confidence in that signal's reliability. Second, bot behaviour changes over time, so feature drift is likely. Future work should test temporal validation and richer language representations.
 
 In conclusion, the final ensemble provides measurable predictive value and interpretable signals as a practical screening classifier for automated activity on X. With drift monitoring and periodic recalibration, the approach is suitable for ongoing decision support in trust-and-safety workflows.
