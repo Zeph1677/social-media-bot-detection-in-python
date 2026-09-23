@@ -1,0 +1,128 @@
+Detecting Social Bots:
+Using Machine Learning to
+Classify Human vs Bot
+Accounts on X (Twitter)
+BISM3206 Assignment
+2026 S1 – Assignment
+Description Update Log
+Date Area Updated Summary of Change
+07/05/2026 Deliverables Added clarification on what is expected (based off
+rubric), updated the report structure, and what we
+mean by Feature Generation.
+07/05/2026 Exploration, Preparation Added this subsection to guide key deliverables.
+& Feature Generation
+07/05/2026 Visuals & Output Clarified what to and not to add in the report.
+07/05/2026 Formatting and Clarified the style of the report.
+professionalism
+Context
+Social media platforms such as X, formerly Twitter, play a major role in shaping public discourse,
+marketing, and information sharing. However, not all accounts are controlled by humans. Automated
+accounts, commonly referred to as bots, are widely used for purposes such as spreading misinformation,
+amplifying content, or simulating engagement.
+Distinguishing between human and bot accounts is a critical task for organisations, researchers, and
+platform moderators. Misclassification can lead to reputational risks, biased analytics, or the spread of
+harmful content.
+Machine learning and natural language processing offer promising solutions to identify trends and
+detect bots. However, free-text data is challenging to incorporate into classification models due to its
+lack of structure. To overcome this challenge, latent variable models such as topic models or feature
+generation can be used to infer intermediary representations that can be used as structured data for
+classification tasks.
+In this assignment, your task is to build a binary classification model that predicts whether a Twitter
+account is a Human or a Bot.
+Target Variable
+The target variable User_Label indicates whether the user is classified as Human or Bot.
+Values:
+• Human: Account is controlled by a real person
+• Bot: Account is automated or algorithmically controlled
+2
+2026 S1 – Assignment
+This is a binary classification problem; therefore, you should not create/include any additional values
+in the target. Your model should learn to predict this outcome using the available features of each tweet
+outlined below.
+Dataset
+You are provided with a training dataset of 22,955 rows of data. The features are:
+1. Tweet_Text: The text content of the tweet.
+2. Tweet_Type: The type of tweet, such as original post, reply or quote.
+3. Tweet_Attachments: Indicates what attachments the tweet includes.
+4. Tweet_Possibly_Sensitive: Indicates if the tweet has been flagged as potentially sensitive.
+5. Tweet_Reply_Settings: Shows who is allowed to reply to the tweet.
+6. Tweet_Source: The platform or app used to publish the tweet.
+7. Tweet_Has_Geo_Info: Indicates if geographic/location information is available for the tweet.
+8. Retweet_Count: The number of times the tweet was retweeted.
+9. Like_Count: The number of likes the tweet has received.
+10. Previous_Tweet_Count: The number of tweets previously posted by the user.
+11. Hours_Since_First_Tweet: Total hours between the user’s first recorded tweet and this tweet.
+12. Most_Common_Previous_Type: Most common type of tweet previously posted by the user.
+13. Most_Common_Previous_Attachments: Most common attachment(s) used in previous tweets.
+14. Most_Common_Previous_Reply_Settings: Most common reply setting in previous tweets.
+15. Most_Common_Previous_Source: Most common platform or app used in previous tweets.
+16. Average_Retweet_Count: The average number of retweets on previous tweets.
+17. Average_Quote_Count: The average number of quote tweets received on previous tweets.
+18. Average_Like_Count: The user’s average number of likes on previous tweets.
+Deliverables
+You must submit the following:
+1. A written report (via TurnItIn).
+2. A Jupyter Notebook (via the Assignment Submission link).
+Your written report may be structured as (both structures are acceptable):
+• Five main sections: 1) Introduction, 2) Data Exploration, 3) Text Preparation & Feature
+Generation, 4) Model Building & Evaluation, 5) Findings & Conclusion, or
+• Four main sections: 1) Introduction & Data Exploration, 2) Text Preparation & Feature
+Generation, 3) Model Building & Evaluation, 4) Findings & Conclusion
+Exploration, Preparation & Feature Generation
+These sections require you to explore various aspects of your dataset (numerical and text) and prepare
+the data for future sections. It is important you take time to carefully explore your data and make
+decisions on preparation or generation that make sense.
+3
+2026 S1 – Assignment
+Preprocessing steps are essential to clean and standardize data before feature generation and enhance
+the quality of extracted features. Classification models that harness generated features may enable
+models to better understand and analyze data or to better learn patterns and relationships, compared to
+regular models. Additionally, to provide some clarity on Feature Generation:
+• This is the method of adding or creating new columns to your dataframe.
+• We have done this throughout the course (i.e adding cluster numbers or SVD).
+• Data exploration helps to guide how we will create new columns, and we use generated features
+to help build a better model.
+• You are welcome to explore any external resource you would like, as long as you meet the basic
+requirements as per the rubric.
+Overall you should:
+➢ Explore and prepare your data.
+o You could perform the necessary cleaning and pre-processing tasks, explore or try to
+understand and profile your data through various techniques (i.e. clustering, topic
+modelling, etc.).
+➢ Generate new features from your data.
+o You should have a good understanding of your data from above and can now
+experiment with feature generation. In this task you should consider what can be
+generated to improve your classification models.
+Visuals & Output
+✓ You may include up to 8 charts or tables in your report.
+✓ All visuals must be supported by the analysis in your Jupyter Notebook.
+✓ Do not simply copy and paste code outputs from your notebook into the report.
+✓ Visuals or tables (if included) should bring something valuable to your report.
+✓ Your Jupyter Notebook must run without errors — only analysis up to the last successfully
+run cell will be marked.
+✓ Do not edit the original Assignment_Training_Data.xlsx file before importing.
+Formatting and professionalism
+✓ The report is a managerial report, that is to be written as if you are showcasing your work to a
+manager. It should not be highly technical (i.e showing code snippets), but to explain and justify
+your work.
+✓ The Juypter notebook can be used as a place to be extremely technical.
+✓ Maximum 1600 words (+/- 10%) – excluding title page, charts and tables.
+✓ Use formal language and full sentences (no bullet points).
+✓ Times New Roman, 12pt font, single-spaced.
+✓ No appendices allowed.
+✓ Reports can be written in first person if preferred.
+4
+2026 S1 – Assignment
+Submission
+Submit two files with the following naming convention:
+StudentID.pdf and StudentID.ipynb
+✓ Written report: via TurnItIn (PDF or DOCX format only)
+✓ Jupyter Notebook: via Assignment Submission link
+Example: If your student ID is 12345678, submit:
+✓ 12345678.pdf
+✓ 12345678.ipynb
+Do not zip your files.
+Note on Academic Integrity
+This is an individual assignment. You are encouraged to discuss ideas with your peers but must submit
+your own work. Suspected plagiarism or collusion will be treated in line with university policy.
+5

@@ -1,0 +1,187 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{times}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black,
+    citecolor=black,
+    pdftitle={Detecting Social Bots Using Machine Learning},
+    pdfauthor={Haoyun Jiang}
+}
+
+\setstretch{1.0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.75em}
+\setlength{\emergencystretch}{3em}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\LARGE Detecting Social Bots: Using Machine Learning to Classify Human vs Bot Accounts on X (Twitter)\par}
+    \vspace{1.5cm}
+    {\large BISM3206 Assignment\par}
+    \vspace{0.75cm}
+    {\large 2026 S1\par}
+    \vfill
+    {\large Student Name: Haoyun Jiang\par}
+    \vspace{0.2cm}
+    {\large Student ID: 49109706\par}
+    \vspace{0.2cm}
+    % {\large Word Count: 1,455\par}
+    % \vspace*{1.5cm}
+\end{titlepage}
+
+\section{Introduction}
+Social media platforms such as X, formerly Twitter, are used by both individuals and automated accounts. While human users contribute organic conversations, bot accounts can amplify messages, distort engagement signals, and spread misinformation at scale. Detecting bot activity is therefore important for platform governance, research integrity, and reliable analytics.
+
+This report evaluates how reliably social media accounts can be classified as Human or Bot using 22,955 observations. The analysis combines language, behaviour, and account context to support two managerial objectives: improving detection quality and producing an interpretable screening approach for operational review.
+
+\section{Data Exploration}
+The target variable contains two valid classes, which aligns with the assignment scope. After data quality checks and standardisation, the final analytical dataset contained 22,955 rows with no duplicate records. The class distribution was close to balanced (11,519 Human and 11,436 Bot), supporting fair performance comparison between classes.
+
+Non-text preparation was completed before modelling. Categorical values were standardised, numeric fields were aligned to consistent formats, and invalid entries were removed. Missing numeric values were estimated using relationships across related activity patterns rather than simple single-column filling. Missingness was concentrated in a small subset of engagement-history fields, and missing values were imputed for modelling columns.
+
+Exploratory analysis indicated meaningful separation signals before modelling. Numerical distributions showed different activity and engagement profiles across classes, while categorical patterns suggested systematic differences in posting behaviour and usage channels. The visual evidence also shows that missingness is concentrated rather than pervasive, which supports targeted treatment instead of broad data exclusion.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.93\textwidth]{../Code/figures/target_distribution_missing_values.png}
+    \caption{Target distribution and top missing fields.}
+    \label{fig:target_missing}
+\end{figure}
+
+The class balance supports meaningful comparison across accuracy, precision, and recall. Concentrated missingness in a small number of fields suggests that modelling quality is less likely to be dominated by random data gaps across the entire dataset.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.93\textwidth]{../Code/figures/numeric_feature_boxplots.png}
+    \caption{Numerical feature boxplots by class.}
+    \label{fig:numeric_box}
+\end{figure}
+
+The boxplots show visibly different ranges across Human and Bot accounts. In particular, account-age and history-oriented activity measures provide early separation signals, which justifies preserving these signals in downstream feature generation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.93\textwidth]{../Code/figures/categorical_features_by_class.png}
+    \caption{Categorical feature proportions by class.}
+    \label{fig:cat_class}
+\end{figure}
+
+Categorical distributions show distinct class-behaviour patterns, and the lexical overview provides a clear bridge from exploration to feature generation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.93\textwidth]{../Code/figures/tweet_top_words.png}
+    \caption{Top 20 frequent words in cleaned tweet text.}
+    \label{fig:top_words}
+\end{figure}
+
+\section{Text Preparation \& Feature Generation}
+Text preparation was applied to improve comparability across tweets. This included standardising case, removing platform noise (such as links and mentions), filtering non-informative symbols, and normalising spacing. The result was cleaner and more consistent language input for downstream analysis.
+
+Feature generation combined standard course methods with three behaviour-oriented blocks: writing structure, historical consistency, and metadata stability. These indicators captured style patterns associated with automation, alignment between current and prior behaviour, and abrupt profile changes. The design priority was interpretable signals reflecting both language and account context.
+
+Manual marker lists were interpretable but limited under lexical overlap, as advanced bots and humans share parts of the same vocabulary. To improve coverage across the vocabulary space, I added data-driven word discrimination features alongside manual term lists. This introduced data-driven term screening and weighted lexical scoring, improving separability under lexical overlap and reducing dependence on manually chosen terms.
+
+The resulting engineered set included class-direction lexical scores, score-difference indicators, phrase-density signals, and strong-term flags. Representative Bot-skewed terms included ``congratulations,'' ``giveaway,'' ``nft,'' and ``crypto,'' while Human-skewed terms included ``ukraine,'' ``war,'' and ``tonight.'' This pattern reinforces that lexical directionality can be informative when combined with behavioural context rather than interpreted in isolation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.93\textwidth]{../Code/figures/chi2_discriminative_words.png}
+    \caption{Top chi-squared discriminative words for Bot and Human classes.}
+    \label{fig:chi2_words}
+\end{figure}
+
+The generated feature space showed modest but consistent improvement across multiple metrics. In cross-validation, the baseline model achieved F1-score 0.6324, whereas the advanced configuration with engineered features reached 0.6483. This gain was accompanied by improvements in ROC-AUC (0.6805 to 0.7046) and MCC (0.2526 to 0.2943). These results are consistent with the view that engineered lexical-behavioural signals are associated with improved separability beyond a basic mixed-feature baseline.
+
+Screening systems are typically judged on consistency across metrics rather than one headline value. The observed pattern shows concurrent gains in ROC-AUC and MCC alongside F1-score improvement, which is preferable to unstable trade-offs.
+
+\section{Model Building \& Evaluation}
+Preparation and modelling were implemented in a way that kept evaluation fair and minimised leakage risk. Data were split so class balance was preserved, and model performance was compared through stratified cross-validation using standard classification metrics.
+
+I compared six model configurations, including linear, margin-based, tree-based, and ensemble strategies. The boosted tree model produced the highest mean F1-score (0.6832), while the weighted ensemble was close (0.6785) and showed stable precision-recall balance. This reflects a practical trade-off between single-model peak performance and robustness.
+
+The final ensemble weights were tuned using F1-score because both error types matter in practice: false positives create reputational risk, while false negatives allow harmful automation to pass undetected. Although the boosted tree model had a slightly higher mean validation F1-score, the tuned ensemble showed a more balanced hold-out profile across reported metrics, and was therefore retained as the preferred candidate for this study context. This prioritised multi-metric stability and interpretability rather than maximising a single cross-validation F1 value.
+
+\begin{table}[H]
+    \centering
+    \caption{Cross-validation comparison across candidate models}
+    \small
+    \begin{tabular}{p{4.4cm}ccccc}
+        \toprule
+        Model & F1-score & ROC-AUC & Precision & Recall & MCC \\
+        \midrule
+        XGBoost & 0.6832 & 0.7468 & 0.6758 & 0.6908 & 0.3617 \\
+        Weighted Soft Voting Ensemble & 0.6785 & 0.7412 & 0.6752 & 0.6819 & 0.3560 \\
+        Advanced Logistic (With Markers) & 0.6483 & 0.7046 & 0.6440 & 0.6529 & 0.2943 \\
+        Advanced Logistic (No Markers) & 0.6481 & 0.7025 & 0.6405 & 0.6562 & 0.2902 \\
+        Baseline Logistic & 0.6324 & 0.6805 & 0.6199 & 0.6456 & 0.2526 \\
+        Calibrated Linear SVM & 0.6154 & 0.6707 & 0.6156 & 0.6153 & 0.2340 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The selected weighted soft-voting ensemble was evaluated on the hold-out test set, achieving Accuracy 0.6807, Precision 0.6770, Recall 0.6865, F1-score 0.6817, ROC-AUC 0.7511, PR-AUC 0.7383, and MCC 0.3614. Error patterns were balanced across classes (1,555 true Human and 1,570 true Bot classifications), indicating that performance gains were not achieved by over-favouring one class.
+
+\begin{table}[H]
+    \centering
+    \caption{Hold-out test comparison: ensemble and neural network}
+    \small
+    \begin{tabular}{p{3.2cm}ccccccc}
+        \toprule
+        Model & Accuracy & Precision & Recall & F1-score & ROC-AUC & PR-AUC & MCC \\
+        \midrule
+        Soft Voting Ensemble & 0.6807 & 0.6770 & 0.6865 & 0.6817 & 0.7511 & 0.7383 & 0.3614 \\
+        MLP Neural Network & 0.6456 & 0.6359 & 0.6751 & 0.6549 & 0.7075 & 0.6966 & 0.2919 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The ensemble outperformed the standalone neural network on all reported hold-out metrics, including F1-score (0.6817 vs 0.6549) and ROC-AUC (0.7511 vs 0.7075), consistent with the cross-validation findings.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.93\textwidth]{../Code/figures/ensemble_evaluation_panels.png}
+    \caption{Confusion matrix, ROC curve, and precision-recall curve for the final ensemble.}
+    \label{fig:eval}
+\end{figure}
+
+Feature interpretation remained consistent with domain expectations. The strongest signals were not limited to isolated keywords; contextual and behavioural indicators also contributed to class separation. In this study, the results suggest that combining language and account-level context outperformed the baseline mixed-feature configuration.
+
+Lexical overlap between sophisticated bots and active human users remains a key challenge: some promotional human tweets were classified as Bot, and some conversational bot tweets were missed. The model should therefore be used as a decision-support screening tool rather than a standalone enforcement mechanism.
+
+\section{Findings \& Conclusion}
+Performance metrics were higher when language, metadata, behavioural history, and generated lexical signals were combined. The main finding is that the richer mixed-signal specification was more effective on this dataset than the baseline mixed-feature configuration.
+
+The tuned weighted soft voting ensemble delivered the best balance of performance and reliability, while the neural network remained weaker. Its test-set F1-score of 0.6817 and ROC-AUC of 0.7511 indicate useful screening value, but human review remains necessary in operational deployment. The model is suitable for decision-support triage rather than fully automated enforcement.
+
+For business use, the alert threshold should match policy goals. In recall-priority scenarios, the threshold can be lowered to capture more bots at the cost of higher false-positive volume, while precision-priority scenarios can maintain a higher threshold to reduce false positives. In either case, flagged accounts should be prioritised for analyst inspection rather than automatic action.
+
+Tiered alerts offer one practical implementation path: lower-confidence cases can be queued for monitoring, while higher-confidence cases can be escalated for faster analyst review. This helps control workload while maintaining due process.
+
+From an operational perspective, this type of classifier is most useful when combined with routine governance checks. Managers should monitor not only overall model accuracy, but also whether false positives become concentrated in particular campaign styles, topics, or user segments. A regular review cycle would allow the organisation to recalibrate thresholds, refresh training data, and update lexical indicators as platform behaviour evolves. This would reduce the risk that a model which performs well today gradually becomes less reliable in future moderation or trust-and-safety decisions. It also supports clearer accountability by linking automated scores to a documented escalation process rather than opaque one-step enforcement.
+
+Two limitations remain. First, the original missingness was very high for a key engagement-history measure; although estimation enabled complete modelling, this still lowers confidence in that signal's reliability. Second, bot behaviour changes over time, so feature drift is likely. Future work should test temporal validation and richer language representations.
+
+In conclusion, the final ensemble provides measurable predictive value and interpretable signals as a practical screening classifier for automated activity on X. With drift monitoring and periodic recalibration, the approach is suitable for ongoing decision support in trust-and-safety workflows.
+
+Overall, the project meets the objective of building a credible binary classifier while preserving interpretability and policy flexibility. The model is most valuable when embedded in a broader review framework that combines automated scoring with human judgement and regular performance governance.
+
+\end{document}

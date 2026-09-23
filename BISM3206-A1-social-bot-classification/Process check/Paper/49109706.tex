@@ -1,0 +1,127 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{times}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black,
+    citecolor=black,
+    pdftitle={Detecting Social Bots Using Machine Learning},
+    pdfauthor={Haoyun Jiang}
+}
+
+\setstretch{1.0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.75em}
+\setlength{\emergencystretch}{3em}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\LARGE Detecting Social Bots: Using Machine Learning to Classify Human vs Bot Accounts on X (Twitter)\par}
+    \vspace{1.5cm}
+    {\large BISM3206 Assignment\par}
+    \vspace{0.75cm}
+    {\large 2026 S1\par}
+    \vfill
+    {\large Student Name: Haoyun Jiang\par}
+    \vspace{0.2cm}
+    {\large Student ID: 49109706\par}
+    \vspace{0.2cm}
+    {\large Word Count: Check 1 version\par}
+    \vspace*{1.5cm}
+\end{titlepage}
+
+\section{Introduction}
+Social media platforms such as X, formerly Twitter, are populated by both genuine users and automated accounts. Bot accounts can inflate engagement, imitate human behaviour, and weaken the reliability of downstream analysis. For that reason, identifying social bots remains a practical classification problem as well as a data-quality problem \cite{cresci2017}.
+
+This report covers only the Progress Check 1 stage of the assignment. The work reported here focuses on three tasks: understanding the dataset, performing basic non-text preparation, and preparing tweet text for later feature engineering. The training data contains 22,955 records and combines a free-text tweet field with structured behavioural and metadata features. Model training, evaluation, and any final feature-generation pipeline are intentionally excluded from this stage.
+
+The purpose of the current stage is therefore to establish a clean analytical base, document the main data quality issues, and produce evidence that the text field has been standardised into a token-ready form for the next checkpoint.
+
+To support reproducibility, all figures and tables discussed in this report were generated directly from the notebook version prepared for Check 1.
+
+\section{Data Exploration}
+The target variable, \textit{User\_Label}, has two classes: Human and Bot. After the cleaning steps in the notebook, the final dataset retained 22,955 rows, with 11,519 Human records and 11,436 Bot records. This is a useful outcome because the class balance is close enough that later classification metrics will not be dominated by a severe prior imbalance.
+
+The dataset can be understood as three related feature groups. First, \textit{Tweet\_Text} captures the actual content of the tweet. Second, categorical variables such as \textit{Tweet\_Type}, \textit{Tweet\_Source}, and \textit{Tweet\_Reply\_Settings} describe the format and metadata of the tweet. Third, numerical variables such as retweet count, like count, and account-history indicators describe user activity and engagement.
+
+The missing-value profile showed that the raw dataset was uneven in quality. Some variables had only a small number of gaps, while others were almost entirely missing. Two examples stand out: \textit{Average\_Quote\_Count} contained 21,803 missing values (94.98\%), and \textit{Tweet\_Has\_Geo\_Info} contained 18,447 missing values (80.36\%). These fields were therefore more useful as evidence of data quality than as clean analytical inputs at this stage. The notebook records the missingness before and after basic cleaning so that the effect of each decision is transparent.
+
+The exploratory figures also suggest that the Human and Bot classes do not behave identically. For several numerical variables, the distributions differ noticeably across classes. In particular, the Human class tends to have higher average engagement values such as \textit{Like\_Count} and \textit{Average\_Like\_Count}, while the Bot class tends to show a higher \textit{Hours\_Since\_First\_Tweet} average. These differences are not yet model results, but they provide early evidence that the structured features contain useful signal.
+
+Figure \ref{fig:target_missing} summarises the target distribution and the largest missing-value fields. Figure \ref{fig:numeric_box} and Figure \ref{fig:numeric_mean} show the numerical comparisons by class. Figure \ref{fig:cat_class} presents the categorical feature proportions by class. Figure \ref{fig:top_words} summarises the most frequent words after text cleaning and stop-word filtering.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../Code/figures/target_distribution_missing_values.png}
+    \caption{Target distribution and top missing fields.}
+    \label{fig:target_missing}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../Code/figures/numeric_feature_boxplots.png}
+    \caption{Numerical feature boxplots by class.}
+    \label{fig:numeric_box}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../Code/figures/numeric_feature_mean_comparison.png}
+    \caption{Mean comparison of numerical features by class.}
+    \label{fig:numeric_mean}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../Code/figures/categorical_features_by_class.png}
+    \caption{Categorical feature proportions by class.}
+    \label{fig:cat_class}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../Code/figures/tweet_top_words.png}
+    \caption{Top 20 frequent words in cleaned tweet text.}
+    \label{fig:top_words}
+\end{figure}
+
+\section{Text Preparation}
+Text preparation in the notebook was carried out through a single reproducible cleaning function applied to \textit{Tweet\_Text}. The function lowercased the text, removed URLs, removed user mentions, stripped the hashtag symbol, removed non-letter characters, and collapsed repeated whitespace. The result was stored in a separate cleaned text column so that the raw tweet text remained available for comparison.
+
+Two simple diagnostics were added to show what the cleaning achieved. The first was tweet character length, which helps show the size of each tweet before tokenisation. The second was tweet word count, which shows how many tokens remain after basic cleaning. These summaries were then compared across the Human and Bot classes, and the notebook also produced a top-word frequency chart after filtering stop words and common tweet noise such as ``rt'' and short URL fragments.
+
+The main purpose of this section is not to build a model yet. Instead, it demonstrates that the text is consistently cleaned, easy to inspect, and ready to be converted into a text feature representation in the next stage of the assignment.
+
+The notebook also includes a supplementary multivariate Gaussian-style imputation block for the numerical columns. It is shown only as an additional cleaning experiment and does not change the fact that this report is limited to Check 1.
+
+\section{Future Work}
+
+% Placeholder intentionally left incomplete to show that this report stops at Check 1.
+
+
+\section{References}
+\begin{thebibliography}{99}
+
+\bibitem{cresci2017}
+Cresci, S., Di Pietro, R., Petrocchi, M., Spognardi, A., and Tesconi, M. (2017). The paradigm-shift of social spambots: Evidence, theories, and tools for the arms race. In \textit{Proceedings of the 26th International Conference on World Wide Web Companion} (pp. 963--972).
+
+\end{thebibliography}
+
+\end{document}
