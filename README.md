@@ -6,7 +6,7 @@ Private archive of BISM3206 coursework and project materials.
 
 | Assignment | Topic | Main methods | Entry point |
 | --- | --- | --- | --- |
-| [BISM3206 A1: Social Bot Classification](./BISM3206-A1-social-bot-classification/) | Human-versus-bot classification for X/Twitter accounts | Text preprocessing, TF-IDF, feature engineering, logistic regression, XGBoost, soft-voting ensemble, and neural networks | `Code/49109706.ipynb` |
+| [BISM3206 A1: Social Bot Classification](./BISM3206-A1-social-bot-classification/README.md) | Human-versus-bot classification for X/Twitter accounts | Text preprocessing, TF-IDF, feature engineering, logistic regression, XGBoost, soft-voting ensemble, and neural networks | `Code/49109706.ipynb` |
 
 ## Running the Project
 
