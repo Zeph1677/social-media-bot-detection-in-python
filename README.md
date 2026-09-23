@@ -1,4 +1,4 @@
-# Social Media Bot Classification
+# Social Media Bot Detection in Python
 
 Machine learning project for classifying social media accounts as Human or Bot using tweet text, metadata, and behavioural-history features.
 
